@@ -1,0 +1,1265 @@
+system,id,tag,question,gold_sql,first_sql,final_sql,attempts,first_valid,first_match,final_valid,final_match,strict_match,error,answer,faithful,sec_per_q
+small,q01,simple,মোট কয়টি পণ্য আছে?,SELECT COUNT(*) FROM products,SELECT COUNT(*) FROM products,SELECT COUNT(*) FROM products,0,True,True,True,True,True,,28,True,3.15
+small,q02,simple,কোন কোন জেলায় আমাদের শাখা আছে?,SELECT DISTINCT district FROM branches,"SELECT DISTINCT b.name FROM branches AS b JOIN orders AS o ON b.branch_id = o.branch_id WHERE o.order_date BETWEEN date('2026-11-29', '-1 month') AND date('2026-11-29')","SELECT DISTINCT b.name FROM branches AS b JOIN orders AS o ON b.branch_id = o.branch_id WHERE o.order_date BETWEEN date('2026-11-29', '-1 month') AND date('2026-11-29')",0,True,False,True,False,False,,"name
+মিরপুর শাখা
+জিন্দাবাজার শাখা
+জিইসি শাখা
+সোনাডাঙ্গা শাখা
+উত্তরা শাখা",,3.15
+small,q03,topk,সবচেয়ে দামি পণ্যের নাম কী?,SELECT name_bn FROM products ORDER BY unit_price DESC LIMIT 1,SELECT p.name_bn FROM products p WHERE p.category = 'চাল-ডাল' ORDER BY p.unit_price DESC LIMIT 1,SELECT p.name_bn FROM products p WHERE p.category = 'চাল-ডাল' ORDER BY p.unit_price DESC LIMIT 1,0,True,True,True,True,True,,1,,3.15
+small,q04,simple,'পানীয়' ক্যাটাগরিতে কয়টি পণ্য আছে?,SELECT COUNT(*) FROM products WHERE category = 'পানীয়',SELECT COUNT(*) FROM products WHERE category = 'পানীয়',SELECT COUNT(*) FROM products WHERE category = 'পানীয়',0,True,True,True,True,True,,4,True,3.15
+small,q05,simple,ঢাকায় আমাদের কয়টি শাখা আছে?,SELECT COUNT(*) FROM branches WHERE district = 'ঢাকা',SELECT COUNT(DISTINCT branch_id) FROM branches WHERE district = 'ঢাকা',SELECT COUNT(DISTINCT branch_id) FROM branches WHERE district = 'ঢাকা',0,True,True,True,True,True,,ঢাকা আমাদের কয়টি শাখা আছে?,False,3.15
+small,q06,simple,মোট গ্রাহক কতজন?,SELECT COUNT(*) FROM customers,SELECT COUNT(DISTINCT customer_id) FROM customers,SELECT COUNT(DISTINCT customer_id) FROM customers,0,True,True,True,True,True,,4000,True,3.15
+small,q07,simple,গোল্ড টিয়ারের নারী গ্রাহক কতজন আছেন?,SELECT COUNT(*) FROM customers WHERE tier = 'গোল্ড' AND gender = 'নারী',"Let's walk through the question and the database.
+
+To answer this question, we need to find the number of female customers who have made purchases in the gold tier. Here's a step-by-step approach to derive the SQL query:
+
+1. **Identify the relevant tables**: We need to access the `customers`, `orders`, and `order_items` tables to get the required information.
+
+2. **Determine the join conditions**: 
+   - The `customers` table has a foreign key `customer_id` referencing the `customer_id` in the `orders` table.
+   - The `orders` table has a foreign key `branch_id` referencing the `branch_id` in the `branches` table.
+   - The `order_items` table has foreign keys `order_id` and `product_id` referencing the `order_id` and `product_id` in the `orders` table.
+
+3. **Filter the data**:
+   - We need to filter the data to include only those orders where the customer has a tier of ""gold"".
+   - We also need to filter the data to include only those orders where the customer is a female.
+
+4. **Calculate the total number of customers**:
+   - We can use the `COUNT` function to",SELECT COUNT(T1.customer_id) FROM customers AS T1 INNER JOIN orders AS T2 ON T1.customer_id = T2.customer_id INNER JOIN order_items AS T3 ON T2.order_id = T3.order_id WHERE T1.tier = 'gold' AND T1.gender = 'female',1,False,False,True,False,False,,0,,3.15
+small,q08,simple,১৫০ টাকার বেশি দামের পণ্যগুলো কী কী?,SELECT name_bn FROM products WHERE unit_price > 150,"SELECT p.name_bn, COUNT(*) AS count
+FROM products p
+JOIN order_items oi ON p.product_id = oi.product_id
+JOIN orders o ON oi.order_id = o.order_id
+WHERE o.payment_method = 'বিকাশ'
+GROUP BY p.product_id
+HAVING SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100)) > 150000
+ORDER BY count DESC
+LIMIT 1","SELECT p.name_bn, COUNT(*) AS count
+FROM products p
+JOIN order_items oi ON p.product_id = oi.product_id
+JOIN orders o ON oi.order_id = o.order_id
+WHERE o.payment_method = 'বিকাশ'
+GROUP BY p.product_id
+HAVING SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100)) > 150000
+ORDER BY count DESC
+LIMIT 1",0,True,False,True,False,False,,"name_bn | count
+মিনিকেট চাল ৫ কেজি | 3256",,3.15
+small,q09,simple,সয়াবিন তেলের দাম কত?,SELECT unit_price FROM products WHERE name_bn LIKE '%সয়াবিন%',"SELECT 
+    p.name_bn,
+    SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100)) AS total_sales
+FROM 
+    products p
+JOIN 
+    order_items oi ON p.product_id = oi.product_id
+JOIN 
+    orders o ON oi.order_id = o.order_id
+WHERE 
+    o.branch_id IN (
+        SELECT branch_id FROM branches WHERE district = 'ঢাকা'
+    )
+GROUP BY 
+    p.product_id","SELECT 
+    p.name_bn,
+    SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100)) AS total_sales
+FROM 
+    products p
+JOIN 
+    order_items oi ON p.product_id = oi.product_id
+JOIN 
+    orders o ON oi.order_id = o.order_id
+WHERE 
+    o.branch_id IN (
+        SELECT branch_id FROM branches WHERE district = 'ঢাকা'
+    )
+GROUP BY 
+    p.product_id",0,True,False,True,False,False,,"name_bn | total_sales
+--------------------------------------------------
+মিনিকেট চাল ৫ কেজি | 4741401.84
+নাজিরশাইল চাল ৫ কেজি | 3763104.00
+মসুর ডাল ১ কেজি | 1363607.05
+মুগ ডাল ১ কেজি | 863667.36
+সয়াবিন তেল ১ লিটার | 20206",,3.15
+small,q10,topk,সবচেয়ে সস্তা ৩টি পণ্যের নাম ও দাম দেখাও।,"SELECT name_bn, unit_price FROM products ORDER BY unit_price ASC LIMIT 3","SELECT p.name_bn, p.unit_price
+FROM products p
+JOIN order_items oi ON p.product_id = oi.product_id
+WHERE oi.order_date BETWEEN date('2026-11-29', '-3 months') AND date('2026-11-29')
+GROUP BY p.product_id
+ORDER BY COUNT(*) DESC
+LIMIT 3","SELECT p.name_bn, p.unit_price
+FROM products p
+JOIN order_items oi ON p.product_id = oi.product_id
+WHERE oi.order_date BETWEEN date('2026-11-29', '-3 months') AND date('2026-11-29')
+GROUP BY p.product_id
+ORDER BY COUNT(*) DESC
+LIMIT 3",2,False,False,False,False,False,OperationalError: no such column: oi.order_date,"দুঃখিত, প্রশ্নটির জন্য সঠিক কোয়েরি বানাতে পারিনি (OperationalError: no such column: oi.order_date)।",,3.15
+small,q11,groupby,কোন ক্যাটাগরিতে পণ্যের সংখ্যা সবচেয়ে বেশি?,SELECT category FROM products GROUP BY category ORDER BY COUNT(*) DESC LIMIT 1,"SELECT category, COUNT(*) AS total_products
+FROM products
+GROUP BY category
+ORDER BY total_products DESC
+LIMIT 1","SELECT category, COUNT(*) AS total_products
+FROM products
+GROUP BY category
+ORDER BY total_products DESC
+LIMIT 1",0,True,True,True,True,False,,"category | total_products
+তেল-মসলা | 6",True,3.15
+small,q12,groupby,প্রতিটি জেলায় কয়টি করে শাখা আছে?,"SELECT district, COUNT(*) FROM branches GROUP BY district","SELECT T2.district, COUNT(T1.branch_id) AS num_branches
+FROM branches AS T1
+JOIN districts AS T2 ON T1.district = T2.district
+GROUP BY T2.district","SELECT T2.district, COUNT(T1.branch_id) AS num_branches
+FROM branches AS T1
+JOIN districts AS T2 ON T1.district = T2.district
+GROUP BY T2.district",2,False,False,False,False,False,OperationalError: no such table: districts,"দুঃখিত, প্রশ্নটির জন্য সঠিক কোয়েরি বানাতে পারিনি (OperationalError: no such table: districts)।",,3.15
+small,q13,groupby,পুরুষ ও নারী গ্রাহকের সংখ্যা আলাদা করে দেখাও।,"SELECT gender, COUNT(*) FROM customers GROUP BY gender","SELECT COUNT(DISTINCT CASE WHEN T3.gender = 'পুরুষ' THEN T1.customer_id ELSE NULL END) AS male_customers,
+       COUNT(DISTINCT CASE WHEN T3.gender = 'নারী' THEN T1.customer_id ELSE NULL END) AS female_customers
+FROM customers AS T1
+JOIN branches AS T2 ON T1.branch_id = T2.branch_id
+JOIN orders AS T3 ON T1.customer_id = T3.customer_id","SELECT COUNT(DISTINCT CASE WHEN T3.gender = 'পুরুষ' THEN T1.customer_id ELSE NULL END) AS male_customers,
+       COUNT(DISTINCT CASE WHEN T3.gender = 'নারী' THEN T1.customer_id ELSE NULL END) AS female_customers
+FROM customers AS T1
+JOIN branches AS T2 ON T1.branch_id = T2.branch_id
+JOIN orders AS T3 ON T1.customer_id = T3.customer_id AND T3.order_date BETWEEN DATE('2026-11-29', '-1 month') AND DATE('2026-11-29')
+WHERE T3.payment_method IN ('ক্যাশ', 'বিকাশ', 'নগদ', 'কার্ড')",2,False,False,False,False,False,OperationalError: no such column: T3.gender,"দুঃখিত, প্রশ্নটির জন্য সঠিক কোয়েরি বানাতে পারিনি (OperationalError: no such column: T3.gender)।",,3.15
+small,q14,groupby,কোন জেলার গ্রাহক সংখ্যা সবচেয়ে বেশি?,SELECT district FROM customers GROUP BY district ORDER BY COUNT(*) DESC LIMIT 1,"SELECT COUNT(DISTINCT c.customer_id) AS total_customers
+FROM customers c
+JOIN branches b ON c.branch_id = b.branch_id
+WHERE b.district IN ('ঢাকা', 'চট্টগ্রাম', 'সিলেট', 'রাজশাহী', 'খুলনা', 'বরিশাল')
+AND c.joined_on >= DATE('2026-11-29', '-1 month')","SELECT COUNT(DISTINCT c.customer_id) AS total_customers
+FROM customers c
+JOIN branches b ON c.branch_id = b.branch_id
+WHERE b.district IN ('ঢাকা', 'চট্টগ্রাম', 'সিলেট', 'রাজশাহী', 'খুলনা', 'বরিশাল')
+AND c.joined_on >= DATE('2026-11-29', '-1 month')",2,False,False,False,False,False,OperationalError: no such column: c.branch_id,"দুঃখিত, প্রশ্নটির জন্য সঠিক কোয়েরি বানাতে পারিনি (OperationalError: no such column: c.branch_id)।",,3.15
+small,q15,date,২০২৬ সালে নতুন কতজন গ্রাহক যোগ দিয়েছেন?,SELECT COUNT(*) FROM customers WHERE joined_on BETWEEN '2026-01-01' AND '2026-12-31',"SELECT COUNT(DISTINCT customer_id) FROM customers WHERE joined_on >= date('2026-11-29', '-1 year')","SELECT COUNT(DISTINCT customer_id) FROM customers WHERE joined_on >= date('2026-11-29', '-1 year')",0,True,False,True,False,False,,1340,,3.15
+small,q16,date,২০২৫ সালে মোট কয়টি অর্ডার হয়েছে?,SELECT COUNT(*) FROM orders WHERE order_date BETWEEN '2025-01-01' AND '2025-12-31',SELECT COUNT(*) FROM orders WHERE YEAR(order_date) = 2025,"SELECT count(*) FROM orders WHERE strftime('%Y', order_date) = '2025'",1,False,False,True,True,True,,27577,True,3.15
+small,q17,simple,বিকাশে পেমেন্ট করা অর্ডার মোট কয়টি?,SELECT COUNT(*) FROM orders WHERE payment_method = 'বিকাশ',SELECT SUM(quantity) FROM order_items WHERE payment_method = 'বিকাশ',"SELECT SUM(quantity) FROM order_items WHERE payment_method = 'বিকাশ' AND strftime('%Y-%m', order_date) = strftime('%Y-%m', DATE('2026-11-29', '-1 month'))",2,False,False,False,False,False,OperationalError: no such column: payment_method,"দুঃখিত, প্রশ্নটির জন্য সঠিক কোয়েরি বানাতে পারিনি (OperationalError: no such column: payment_method)।",,3.15
+small,q18,groupby,প্রতিটি পেমেন্ট পদ্ধতিতে কয়টি অর্ডার হয়েছে?,"SELECT payment_method, COUNT(*) FROM orders GROUP BY payment_method","SELECT COUNT(DISTINCT o.order_id) AS total_orders
+FROM orders o
+JOIN order_items oi ON o.order_id = oi.order_id
+WHERE o.payment_method IN ('ক্যাশ', 'বিকাশ', 'নগদ', 'কার্ড')
+AND o.order_date BETWEEN DATE('2026-11-29', '-1 month') AND DATE('2026-11-29')","SELECT COUNT(DISTINCT o.order_id) AS total_orders
+FROM orders o
+JOIN order_items oi ON o.order_id = oi.order_id
+WHERE o.payment_method IN ('ক্যাশ', 'বিকাশ', 'নগদ', 'কার্ড')
+AND o.order_date BETWEEN DATE('2026-11-29', '-1 month') AND DATE('2026-11-29')",0,True,False,True,False,False,,1995,,3.15
+small,q19,date,গত ৭ দিনে মোট কয়টি অর্ডার হয়েছে?,SELECT COUNT(*) FROM orders WHERE order_date BETWEEN '2026-11-22' AND '2026-11-28',"SELECT COUNT(*) FROM orders WHERE order_date >= DATE('2026-11-29', '-7 days')","SELECT COUNT(*) FROM orders WHERE order_date >= DATE('2026-11-29', '-7 days')",0,True,True,True,True,True,,460,True,3.15
+small,q20,simple,ওয়াক-ইন (নিবন্ধন ছাড়া) গ্রাহকদের অর্ডার কয়টি?,SELECT COUNT(*) FROM orders WHERE customer_id IS NULL,"select only those customers who made purchases at the ""ওয়াক-ইন"" branch. This can be done using a WHERE clause with the condition `T2.name = 'ওয়াক-ইন'`.
+
+4. **Count the orders**: Finally, we need to",SELECT COUNT(T3.order_id) FROM customers AS T1 INNER JOIN orders AS T2 ON T1.customer_id = T2.customer_id INNER JOIN order_items AS T3 ON T2.order_id = T3.order_id WHERE T2.branch_id = (SELECT branch_id FROM branches WHERE name = 'ওয়াক-ইন'),1,False,False,True,False,False,,0,,3.15
+small,q21,date,২০২৬ সালে শুক্রবারে মোট কয়টি অর্ডার হয়েছে?,"SELECT COUNT(*) FROM orders WHERE order_date BETWEEN '2026-01-01' AND '2026-12-31' AND strftime('%w', order_date) = '5'","SELECT COUNT(*) FROM orders WHERE strftime('%w', order_date) = '1' AND strftime('%Y', order_date) = 2026","SELECT COUNT(*) FROM orders WHERE strftime('%w', order_date) = '1' AND strftime('%Y', order_date) = 2026",0,True,False,True,False,False,,0,,3.15
+small,q22,date,গত মাসে প্রতিদিন গড়ে কয়টি অর্ডার হয়েছে?,SELECT COUNT(*) * 1.0 / COUNT(DISTINCT order_date) FROM orders o WHERE o.order_date BETWEEN '2026-10-01' AND '2026-10-31',"SELECT COUNT(DISTINCT o.order_id) AS total_orders
+FROM orders o
+JOIN branches b ON o.branch_id = b.branch_id
+WHERE strftime('%Y-%m', o.order_date) = strftime('%Y-%m', DATE('2026-11-29', '-1 month'))","SELECT COUNT(DISTINCT o.order_id) AS total_orders
+FROM orders o
+JOIN branches b ON o.branch_id = b.branch_id
+WHERE strftime('%Y-%m', o.order_date) = strftime('%Y-%m', DATE('2026-11-29', '-1 month'))",0,True,False,True,False,False,,1938,,3.15
+small,q23,join,মিরপুর শাখায় ২০২৬ সালে মোট কয়টি অর্ডার হয়েছে?,SELECT COUNT(*) FROM orders o JOIN branches b ON b.branch_id = o.branch_id WHERE b.name LIKE '%মিরপুর%' AND o.order_date BETWEEN '2026-01-01' AND '2026-12-31',"SELECT COUNT(DISTINCT o.order_id) AS total_orders
+FROM orders o
+JOIN branches b ON o.branch_id = b.branch_id
+WHERE b.name = 'মিরপুর' AND strftime('%Y', o.order_date) = '2026'","SELECT COUNT(DISTINCT o.order_id) AS total_orders
+FROM orders o
+JOIN branches b ON o.branch_id = b.branch_id
+WHERE b.name = 'মিরপুর' AND strftime('%Y', o.order_date) = '2026'",0,True,False,True,False,False,,0,,3.15
+small,q24,date,২০২৫ সালের কোন মাসে সবচেয়ে বেশি অর্ডার হয়েছে? (YYYY-MM আকারে),"SELECT strftime('%Y-%m', order_date) m FROM orders WHERE order_date BETWEEN '2025-01-01' AND '2025-12-31' GROUP BY m ORDER BY COUNT(*) DESC LIMIT 1","SELECT 
+    strftime('%Y-%m', o.order_date) AS month,
+    COUNT(o.order_id) AS total_orders
+FROM 
+    orders o
+JOIN 
+    products p ON o.product_id = p.product_id
+WHERE 
+    strftime('%Y', o.order_date) = '2025'
+GROUP BY 
+    strftime('%Y-%m', o.order_date)
+ORDER BY 
+    total_orders DESC
+LIMIT 1","SELECT 
+    strftime('%Y-%m', o.order_date) AS month,
+    COUNT(o.order_id) AS total_orders
+FROM 
+    orders o
+JOIN 
+    branches b ON o.branch_id = b.branch_id
+JOIN 
+    customers c ON o.customer_id = c.customer_id
+WHERE 
+    strftime('%Y', o.order_date) = '2025'
+GROUP BY 
+    strftime('%Y-%m', o.order_date)
+ORDER BY 
+    total_orders DESC
+LIMIT 1",2,False,False,True,False,False,,"The query you provided will return the month with the highest number of orders in 2025. The result is:
+
+```
+month | total_orders
+2025-04 | 1641
+```
+
+This means that April 2025 had the most orders, with a total of 1641 orders.",,3.15
+small,q25,aggregate,প্রতি অর্ডারে গড়ে কয়টি আইটেম লাইন থাকে?,"SELECT AVG(c) FROM (SELECT order_id, COUNT(*) c FROM order_items GROUP BY order_id)","SELECT T2.order_id, COUNT(T1.item_id) AS total_order_items
+FROM order_items AS T1
+JOIN orders AS T2 ON T1.order_id = T2.order_id
+GROUP BY T2.order_id","SELECT T2.order_id, COUNT(T1.item_id) AS total_order_items
+FROM order_items AS T1
+JOIN orders AS T2 ON T1.order_id = T2.order_id
+GROUP BY T2.order_id",0,True,False,True,False,False,,"order_id | total_order_items
+1 | 1
+2 | 5
+3 | 2
+4 | 5
+5 | 4
+6 | 2
+7 | 4
+8 | 1
+9 | 3
+10 | 3
+11 | 3
+12 | 5
+13 | 1
+14 | 1
+15 | 5
+16 | 2
+17 | 5
+18 | 2
+19 | 2
+20 | 5
+... (50 সারি)",,3.15
+small,q26,join,গত মাসে ঢাকার কোন শাখায় সবচেয়ে কম অর্ডার হয়েছে?,SELECT b.name FROM orders o JOIN branches b ON b.branch_id = o.branch_id WHERE b.district = 'ঢাকা' AND o.order_date BETWEEN '2026-10-01' AND '2026-10-31' GROUP BY b.branch_id ORDER BY COUNT(*) ASC LIMIT 1,"SELECT b.name 
+FROM branches b 
+JOIN orders o ON b.branch_id = o.branch_id 
+WHERE o.order_date BETWEEN date('2026-11-29', '-1 month') AND date('2026-11-29')
+GROUP BY b.branch_id 
+ORDER BY COUNT(o.order_id) ASC 
+LIMIT 1","SELECT b.name 
+FROM branches b 
+JOIN orders o ON b.branch_id = o.branch_id 
+WHERE o.order_date BETWEEN date('2026-11-29', '-1 month') AND date('2026-11-29')
+GROUP BY b.branch_id 
+ORDER BY COUNT(o.order_id) ASC 
+LIMIT 1",0,True,False,True,False,False,,"name
+ঞাতুন বাজার শাখা",,3.15
+small,q27,date,গত মাসে মোট বিক্রি কত টাকা?,SELECT SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.order_date BETWEEN '2026-10-01' AND '2026-10-31',"with dates within this range.
+4. Sum up the sales for these orders.
+
+Here's the step-by-step SQL query:
+
+1. **Get the current date**: We know the current date is `2026-11-29`.
+2. **Calculate the date of the first day of the previous month**: This can be done using the `date` function with the `- INTERVAL 1 MONTH` clause.
+3. **Filter the orders table**: We need to select orders where the `order_date` is between the first day of the previous month and the current date.
+4. **Sum up the sales**: We sum up the `notes` column, which represents the total sales for each order.
+
+The final SQL query is:
+
+```sql
+SELECT SUM(notes) AS total_sales
+FROM orders
+WHERE order_date BETWEEN date('2026-11-29', '- INTERVAL 1 MONTH') AND date('2026-11-2","SELECT SUM(order_items.quantity * order_items.unit_price * (1 - order_items.discount_pct / 100)) AS total_sales
+FROM order_items
+JOIN orders ON order_items.order_id = orders.order_id
+JOIN products ON order_items.product_id = products.product_id
+WHERE orders.order_date BETWEEN date('2026-11-29', '- INTERVAL 1 MONTH') AND date('2026-11-29')",2,False,False,True,False,False,,354.87,,3.15
+small,q28,banglish,gato mase total koto taka bikri hoyeche?,SELECT SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.order_date BETWEEN '2026-10-01' AND '2026-10-31',"SELECT SUM(T3.quantity * T3.unit_price * (1 - T3.discount_pct / 100)) AS total_sales
+FROM order_items AS T1
+JOIN orders AS T2 ON T1.order_id = T2.order_id
+JOIN products AS T3 ON T1.product_id = T3.product_id
+WHERE T2.branch_id IN (
+    SELECT branch_id FROM branches WHERE district = 'গত মাস'
+)
+AND T2.customer_id IS NULL","SELECT SUM(T3.quantity * T3.unit_price * (1 - T3.discount_pct / 100)) AS total_sales
+FROM order_items AS T1
+JOIN orders AS T2 ON T1.order_id = T2.order_id
+JOIN products AS T3 ON T1.product_id = T3.product_id
+WHERE T2.branch_id IN (
+    SELECT branch_id FROM branches WHERE district = 'গত মাস'
+)
+AND T2.customer_id IS NULL",2,False,False,False,False,False,OperationalError: no such column: T3.quantity,"দুঃখিত, প্রশ্নটির জন্য সঠিক কোয়েরি বানাতে পারিনি (OperationalError: no such column: T3.quantity)।",,3.15
+small,q29,join,গত মাসে সবচেয়ে বেশি বিক্রি হয়েছে কোন পণ্য?,SELECT p.name_bn FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id WHERE o.order_date BETWEEN '2026-10-01' AND '2026-10-31' GROUP BY p.product_id ORDER BY SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) DESC LIMIT 1,"SELECT p.name_bn, SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100)) AS total_sales
+FROM products p
+JOIN order_items oi ON p.product_id = oi.product_id
+JOIN orders o ON oi.order_id = o.order_id
+WHERE o.order_date BETWEEN DATE('2026-11-29', '-1 month') AND DATE('2026-11-29')
+GROUP BY p.product_id
+ORDER BY total_sales DESC
+LIMIT 1","SELECT p.name_bn, SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100)) AS total_sales
+FROM products p
+JOIN order_items oi ON p.product_id = oi.product_id
+JOIN orders o ON oi.order_id = o.order_id
+WHERE o.order_date BETWEEN DATE('2026-11-29', '-1 month') AND DATE('2026-11-29')
+GROUP BY p.product_id
+ORDER BY total_sales DESC
+LIMIT 1",0,True,True,True,True,False,,"name_bn | total_sales
+মিনিকেট চাল ৫ কেজি | 283510.08",True,3.15
+small,q30,join,গত মাসে সবচেয়ে বেশি পরিমাণে (ইউনিট সংখ্যায়) বিক্রি হয়েছে কোন পণ্য?,SELECT p.name_bn FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id WHERE o.order_date BETWEEN '2026-10-01' AND '2026-10-31' GROUP BY p.product_id ORDER BY SUM(oi.quantity) DESC LIMIT 1,"with the highest total sales in the previous calendar month. Here's a step-by-step approach:
+
+1. **Identify the previous calendar month**: We know the current date is `2026-11-29`, so the previous calendar month is `2026-10`.
+
+2. **Join tables**: We need to join the `products` table with the `order_items` table on `product_id` and then join the result with the `orders` table on `order_id`. This will give us the sales data for each product in the previous calendar month.
+
+3. **Filter by the previous calendar month**: We need to filter the results to only include rows where the `order_date` is in the previous calendar month (`2026-10`).
+
+4. **Calculate the total sales**: For each product, we need to calculate the total sales by multiplying the `quantity` by the `unit_price` and subtracting the discount percentage.
+
+5. **Order by total sales**: We need to order the results by the total sales in descending order to get the product with the highest sales at the top.
+
+6","SELECT p.name_bn, SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100)) AS total_sales
+FROM products p
+JOIN order_items oi ON p.product_id = oi.product_id
+JOIN orders o ON oi.order_id = o.order_id
+WHERE strftime('%Y-%m', o.order_date) = '2026-10'
+GROUP BY p.product_id
+ORDER BY total_sales DESC
+LIMIT 1",1,False,False,True,False,False,,"1. **SQL Query**:
+   ```sql
+   SELECT p.name_bn, SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100)) AS total_sales
+   FROM products p
+   JOIN order_items oi ON p.product_id = oi.product_id
+   JOIN orders o ON oi.order_id = o.order_id
+   WHERE strftime('%Y-%m', o.order_date) = '2026-10'
+   GROUP BY p.product_id
+   ORDER BY total_sales DESC
+   LIMIT 1;
+   ```
+
+2. **Explanation**:
+   - **SELECT Clause**: We select the product name in Bengali (`p.name_bn`) and calculate the total sales for each product.
+     - `SUM(oi.quantity *",,3.15
+small,q31,join,এ বছর (২০২৬) কোন শাখার বিক্রি সবচেয়ে বেশি?,SELECT b.name FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN branches b ON b.branch_id = o.branch_id WHERE o.order_date BETWEEN '2026-01-01' AND '2026-12-31' GROUP BY b.branch_id ORDER BY SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) DESC LIMIT 1,"SELECT b.name AS branch_name,
+       SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100)) AS total_sales
+FROM branches b
+JOIN orders o ON b.branch_id = o.branch_id
+JOIN order_items oi ON o.order_id = oi.order_id
+WHERE strftime('%Y', o.order_date) = '2026'
+GROUP BY b.branch_id
+ORDER BY total_sales DESC
+LIMIT 1","SELECT b.name AS branch_name,
+       SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100)) AS total_sales
+FROM branches b
+JOIN orders o ON b.branch_id = o.branch_id
+JOIN order_items oi ON o.order_id = oi.order_id
+WHERE strftime('%Y', o.order_date) = '2026'
+GROUP BY b.branch_id
+ORDER BY total_sales DESC
+LIMIT 1",0,True,True,True,True,False,,"1. **Branch Name**: Dhānmanndi শাখা
+2. **Total Sales**: 4646874.06",True,3.15
+small,q32,join,চট্টগ্রামের শাখাগুলোর গত মাসের মোট বিক্রি কত?,SELECT SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN branches b ON b.branch_id = o.branch_id WHERE b.district = 'চট্টগ্রাম' AND o.order_date BETWEEN '2026-10-01' AND '2026-10-31',"SELECT` statement with a `WHERE` clause to filter branches by their district.
+
+2. **Calculate the total sales for the previous month**:
+   - First, we need to find the date of the first day of the previous month. This can be done using the `date()` function with the `-1 month` argument.
+   - Then, we join the `orders` table with the `order_items` table on `order_id` to get the sales data.
+   - Finally, we sum up the quantities multiplied by the unit prices after applying any discounts.
+
+3. **Sum up the totals for all branches**:
+   We can use the `SUM()` function to aggregate the sales data for all branches.
+
+Here's the final SQL query:
+
+```sql
+SELECT SUM(T2.quantity * T2.unit_price * (1 - T2.discount","SELECT SUM(T2.quantity * T2.unit_price * (1 - T2.discount_pct / 100)) AS total_sales
+FROM orders AS T1
+JOIN order_items AS T2 ON T1.order_id = T2.order_id
+JOIN branches AS T3 ON T1.branch_id = T3.branch_id
+WHERE T3.district = 'চট্টগ্রাম'
+AND T1.order_date BETWEEN DATE('2026-11-29', '-1 month') AND DATE('2026-11-29')",1,False,False,True,False,False,,517927.48,,3.15
+small,q33,date,"২০২৫ সালের প্রতি মাসের মোট বিক্রি দেখাও (মাস YYYY-MM আকারে, ক্রমানুসারে)।","SELECT strftime('%Y-%m', o.order_date) m, SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.order_date BETWEEN '2025-01-01' AND '2025-12-31' GROUP BY m ORDER BY m","SELECT 
+    strftime('%Y-%m', o.order_date) AS month,
+    SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100)) AS total_sales
+FROM 
+    orders o
+JOIN 
+    order_items oi ON o.order_id = oi.order_id
+JOIN 
+    products p ON oi.product_id = p.product_id
+WHERE 
+    strftime('%Y', o.order_date) = '2025'
+GROUP BY 
+    strftime('%Y-%m', o.order_date)
+ORDER BY 
+    strftime('%Y-%m', o.order_date)","SELECT 
+    strftime('%Y-%m', o.order_date) AS month,
+    SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100)) AS total_sales
+FROM 
+    orders o
+JOIN 
+    order_items oi ON o.order_id = oi.order_id
+JOIN 
+    products p ON oi.product_id = p.product_id
+WHERE 
+    strftime('%Y', o.order_date) = '2025'
+GROUP BY 
+    strftime('%Y-%m', o.order_date)
+ORDER BY 
+    strftime('%Y-%m', o.order_date)",0,True,True,True,True,True,,"The SQL query you provided is correct and will give you the desired result. The `strftime` function is used to format the date in the desired format (`YYYY-MM`). The `SUM` function is used to calculate the total sales for each month. The `GROUP BY` clause is used to group the results by month. The `ORDER BY` clause is used to sort the results by month.
+
+Here's a breakdown of the query:
+
+```sql
+SELECT 
+    strftime('%Y-%m', o.order_date) AS month,
+    SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100)) AS total_sales
+FROM 
+    orders o
+JOIN 
+    order_items oi ON o.order_id = oi.order_id
+JOIN 
+    products p ON",,3.15
+small,q34,aggregate,গড় অর্ডার মূল্য কত টাকা?,"SELECT AVG(t) FROM (SELECT oi.order_id, SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) t FROM order_items oi GROUP BY oi.order_id)","with the shop for more than one year, we need to:
+
+1. Filter orders made by customers who have been with the shop for more than one year.
+2. Calculate the total sales amount for these orders.
+
+Here's the step-by-step process:
+
+1. **Filter Orders**: We need to select orders where the `joined_on` date is greater than one year ago. This can be done using the `date()` function with a negative number of years.
+
+2. **Calculate Sales Amount**: For each filtered order, we need to calculate the total sales amount. This involves summing up the quantities of all items in the order multiplied by their unit prices and discounts.
+
+3. **Join Tables**: We join the `orders`, `order_items`, and `products` tables to get the necessary information.
+
+4. **Group By Customer**: Finally, we group the results by customer ID to get the total sales amount for each customer.
+
+Here's the SQL query to achieve this:
+
+```sql
+SELECT 
+    c.customer_id,
+    SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100)) AS total","SELECT 
+    c.customer_id,
+    SUM(CAST(oi.quantity AS REAL) * CAST(oi.unit_price AS REAL) * (1 - CAST(oi.discount_pct AS REAL) / 100)) AS total
+FROM 
+    customers c
+JOIN 
+    orders o ON c.customer_id = o.customer_id
+JOIN 
+    order_items oi ON o.order_id = oi.order_id
+WHERE 
+    o.joined_on > DATE('2025-11-29')
+GROUP BY 
+    c.customer_id",2,False,False,False,False,False,OperationalError: no such column: o.joined_on,"দুঃখিত, প্রশ্নটির জন্য সঠিক কোয়েরি বানাতে পারিনি (OperationalError: no such column: o.joined_on)।",,3.15
+small,q35,join,'দুগ্ধজাত' ক্যাটাগরির ২০২৬ সালের মোট বিক্রি কত?,SELECT SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id WHERE p.category = 'দুগ্ধজাত' AND o.order_date BETWEEN '2026-01-01' AND '2026-12-31',"with the `products` table on `product_id` and then filter the results to include only those orders placed in the year 2026. Finally, we calculate the total sales using the `SUM` function.
+
+Here's the SQL query to achieve this:
+
+```sql
+SELECT 
+    SUM(T2.quantity * T2.unit_price * (1 - T2.discount_pct / 100)) AS total_sales
+FROM 
+    order_items AS T1
+JOIN 
+    products AS T","SELECT SUM(T3.quantity * T3.unit_price * (1 - T3.discount_pct / 100)) AS total_sales
+FROM order_items AS T1
+JOIN orders AS T2 ON T1.order_id = T2.order_id
+JOIN products AS T3 ON T1.product_id = T3.product_id
+WHERE T2.payment_method = 'ক্যাশ'
+AND strftime('%Y', T2.order_date) = '2026'",2,False,False,False,False,False,OperationalError: no such column: T3.quantity,"দুঃখিত, প্রশ্নটির জন্য সঠিক কোয়েরি বানাতে পারিনি (OperationalError: no such column: T3.quantity)।",,3.15
+small,q36,date,২০২৫ সালে সেমাই কোন মাসে সবচেয়ে বেশি বিক্রি হয়েছে? (YYYY-MM),"SELECT strftime('%Y-%m', o.order_date) m FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id WHERE p.name_bn LIKE '%সেমাই%' AND o.order_date BETWEEN '2025-01-01' AND '2025-12-31' GROUP BY m ORDER BY SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) DESC LIMIT 1","with the highest sales in 2025. Here's a step-by-step approach:
+
+1. **Identify the relevant tables**: We need to access the `orders` table to get the sales data, the `order_items` table to get the quantity of each item sold, and the `products` table to get the unit price of each item.
+
+2. **Join the tables**: We will join the `orders` table with the `order_items` table on the `order_id` column, and then join the result with the `products` table on the `product_id` column.
+
+3. **Filter by year**: We will filter the results to only include orders from 2025.
+
+4. **Calculate the total sales**: For each month, we will calculate the total sales by multiplying the quantity of each item sold by its unit price and discount percentage, and then summing up these values.
+
+5. **Find the maximum sales**: Finally, we will find the month with the highest sales.
+
+Here's the corresponding SQL query:
+
+```sql
+SELECT 
+    strftime('%Y-%m', o.order_date) AS month,
+    SUM","SELECT 
+    strftime('%Y-%m', o.order_date) AS month,
+    SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100)) AS total_sales
+FROM 
+    orders o
+JOIN 
+    order_items oi ON o.order_id = oi.order_id
+JOIN 
+    products p ON oi.product_id = p.product_id
+WHERE 
+    strftime('%Y', o.order_date) = '2025'
+GROUP BY 
+    strftime('%Y-%m', o.order_date)
+ORDER BY 
+    total_sales DESC
+LIMIT 1",1,False,False,True,False,False,,"1. **SQL Query**:
+   ```sql
+   SELECT 
+       strftime('%Y-%m', o.order_date) AS month,
+       SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100)) AS total_sales
+   FROM 
+       orders o
+   JOIN 
+       order_items oi ON o.order_id = oi.order_id
+   JOIN 
+       products p ON oi.product_id = p.product_id
+   WHERE 
+       strftime('%Y', o.order_date) = '2025'
+   GROUP BY 
+       strftime('%Y-%m', o.order_date)
+   ORDER BY 
+       total_sales DESC
+   LIMIT 1;
+   ```
+
+2. **Explanation**:
+   - The query selects the month and the total sales",,3.15
+small,q37,join,সিলেটের শাখা থেকে ২০২৬ সালে কোন পণ্য সবচেয়ে বেশি বিক্রি হয়েছে?,SELECT p.name_bn FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id JOIN branches b ON b.branch_id = o.branch_id WHERE b.district = 'সিলেট' AND o.order_date BETWEEN '2026-01-01' AND '2026-12-31' GROUP BY p.product_id ORDER BY SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) DESC LIMIT 1,"with the highest sales in the Siliguri branch of the Super Shop Chain for the year 2026. Here's a step-by-step approach to derive the SQL query:
+
+1. **Identify the relevant tables**: We need to access the `products`, `branches`, `orders`, and `order_items` tables to get the required information.
+
+2. **Join the tables**: We will join the `products` table with the `order_items` table using the `product_id` column to link each product to its corresponding orders. Then, we will join the result with the `orders` table using the `order_id` column to filter by the specific branch and year.
+
+3. **Filter by branch and year**: We will add conditions to filter the results by the branch ID (Siliguri) and the year (2026).
+
+4. **Calculate the total sales**: We will calculate the total sales for each product by multiplying the quantity, unit price, and discount percentage.
+
+5. **Order the results**: We will order the results by the total sales in descending order to get the product with the highest sales at the top.
+
+6","SELECT p.name_bn, SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100)) AS total_sales
+FROM products p
+JOIN order_items oi ON p.product_id = oi.product_id
+JOIN orders o ON oi.order_id = o.order_id
+WHERE o.branch_id = (SELECT branch_id FROM branches WHERE name = 'Siliguri')
+AND strftime('%Y', o.order_date) = '2026'
+GROUP BY p.product_id
+ORDER BY total_sales DESC
+LIMIT 1",1,False,False,True,False,False,,কোনো ফলাফল পাওয়া যায়নি।,,3.15
+small,q38,simple,১০% ছাড়ে কয়টি লাইন আইটেম বিক্রি হয়েছে?,SELECT COUNT(*) FROM order_items WHERE discount_pct = 10,"SELECT COUNT(*) 
+FROM order_items 
+JOIN orders ON order_items.order_id = orders.order_id 
+JOIN products ON order_items.product_id = products.product_id 
+WHERE orders.payment_method = 'বিকাশ' AND products.category = 'চাল-ডাল' AND order_items.quantity * products.unit_price * (1 - order_items.discount_pct / 100) >= 10","SELECT COUNT(*) 
+FROM order_items 
+JOIN orders ON order_items.order_id = orders.order_id 
+JOIN products ON order_items.product_id = products.product_id 
+WHERE orders.payment_method = 'বিকাশ' AND products.category = 'চাল-ডাল' AND order_items.quantity * products.unit_price * (1 - order_items.discount_pct / 100) >= 10",0,True,False,True,False,False,,11927,,3.15
+small,q39,aggregate,২০২৫ সালে ডিসকাউন্ট বাবদ মোট কত টাকা ছাড় দেওয়া হয়েছে?,SELECT SUM(oi.quantity * oi.unit_price * oi.discount_pct / 100.0) FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.order_date BETWEEN '2025-01-01' AND '2025-12-31',"with a discount of 5% or more in the year 2025. Here's a step-by-step approach:
+
+1. **Identify the relevant tables**: We need to access the `products` table to get the names and prices of the products, the `order_items` table to get the quantities and prices of the sold items, and the `orders` table to filter the orders by year and status.
+
+2. **Join the tables**: We will join the `products` table with the `order_items` table on the `product_id` column and then join the result with the `orders` table on the `order_id` column.
+
+3. **Filter the orders**: We will filter the orders by the year 2025 and the status 'completed' (since 'walk-in' orders do not have a discount).
+
+4. **Calculate the discount**: For each order item, we will calculate the discounted price using the formula `unit_price * (1 - discount_pct / 100)`.
+
+5. **Sum up the sales**: Finally, we will sum up the discounted prices of all order","SELECT SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100)) AS total_sales
+FROM products p
+JOIN order_items oi ON p.product_id = oi.product_id
+JOIN orders o ON oi.order_id = o.order_id
+WHERE o.order_date BETWEEN '2025-01-01' AND '2025-12-31'",2,False,False,True,False,False,,26666363.02,,3.15
+small,q40,join,কোন গ্রাহক সবচেয়ে বেশি টাকার কেনাকাটা করেছেন?,SELECT c.name FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN customers c ON c.customer_id = o.customer_id GROUP BY c.customer_id ORDER BY SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) DESC LIMIT 1,"SELECT c.name, SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100)) AS total_sales
+FROM customers c
+JOIN orders o ON c.customer_id = o.customer_id
+JOIN order_items oi ON o.order_id = oi.order_id
+WHERE o.order_date >= DATE('2026-11-29', '-1 month')
+GROUP BY c.customer_id
+ORDER BY total_sales DESC
+LIMIT 1","SELECT c.name, SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100)) AS total_sales
+FROM customers c
+JOIN orders o ON c.customer_id = o.customer_id
+JOIN order_items oi ON o.order_id = oi.order_id
+WHERE o.order_date >= DATE('2026-11-29', '-1 month')
+GROUP BY c.customer_id
+ORDER BY total_sales DESC
+LIMIT 1",0,True,False,True,False,False,,"name | total_sales
+ফারজানা হোসেন | 6679.68",,3.15
+small,q41,compare,২০২৪-এর তুলনায় ২০২৫ সালে মোট বিক্রি কত শতাংশ বেড়েছে?,SELECT (SUM(CASE WHEN o.order_date LIKE '2025%' THEN oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0) END) - SUM(CASE WHEN o.order_date LIKE '2024%' THEN oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0) END)) * 100.0 / SUM(CASE WHEN o.order_date LIKE '2024%' THEN oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0) END) FROM order_items oi JOIN orders o ON o.order_id = oi.order_id,"with the highest sales.
+8. **Limit the result**: We need to limit the result to the top","SELECT CAST(SUM(T3.quantity * T3.unit_price * (1 - T3.discount_pct / 100)) AS REAL) / SUM(T3.quantity) * 100
+FROM order_items AS T1
+JOIN orders AS T2 ON T1.order_id = T2.order_id
+JOIN products AS T3 ON T1.product_id = T3.product_id
+WHERE T2.payment_method = 'ক্যাশ'
+AND T2.order_date BETWEEN DATE('2024-11-29', '-1 month') AND DATE('2025-11-29')
+GROUP BY T2.branch_id
+ORDER BY AVG(T3.quantity * T3.unit_price * (1 - T3.discount_pct / 100)) DESC
+LIMIT 1",2,False,False,False,False,False,OperationalError: no such column: T3.quantity,"দুঃখিত, প্রশ্নটির জন্য সঠিক কোয়েরি বানাতে পারিনি (OperationalError: no such column: T3.quantity)।",,3.15
+small,q42,groupby,২০২৬ সালে প্রতিটি ক্যাটাগরির মোট বিক্রি বেশি থেকে কম ক্রমে দেখাও।,"SELECT p.category, SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) s FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id WHERE o.order_date BETWEEN '2026-01-01' AND '2026-12-31' GROUP BY p.category ORDER BY s DESC","SELECT 
+    p.category,
+    SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100)) AS total_sales
+FROM 
+    products p
+JOIN 
+    order_items oi ON p.product_id = oi.product_id
+JOIN 
+    orders o ON oi.order_id = o.order_id
+WHERE 
+    o.order_date >= DATE('2026-11-29', '-1 month')
+GROUP BY 
+    p.category
+ORDER BY 
+    total_sales DESC","SELECT 
+    p.category,
+    SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100)) AS total_sales
+FROM 
+    products p
+JOIN 
+    order_items oi ON p.product_id = oi.product_id
+JOIN 
+    orders o ON oi.order_id = o.order_id
+WHERE 
+    o.order_date >= DATE('2026-11-29', '-1 month')
+GROUP BY 
+    p.category
+ORDER BY 
+    total_sales DESC",0,True,False,True,False,False,,"category | total_sales
+--------------|-------------------
+চাল-ডাল | 721221.20
+তেল-মসলা | 348645.47
+দুগ্ধজাত | 342092.80
+প্রসাধনী | 286697.88
+পানীয় | 220805.76
+স্ন্যাকস | 129493.56",,3.15
+small,q43,topk,সব সময় মিলিয়ে আয়ের দিক থেকে সেরা ৫টি পণ্য কোনগুলো?,SELECT p.name_bn FROM order_items oi JOIN products p ON p.product_id = oi.product_id GROUP BY p.product_id ORDER BY SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) DESC LIMIT 5,"select orders where the `order_date` is between November 2026 and October 2026.
+
+3. **Join orders with order items**: We need to join the `orders` table with the `order_items` table on the `order_id` column to get the product details.
+
+4. **Group by product**: We need to group the results by `product_id` to calculate the total sales for each product.
+
+5. **Order by total sales**: We need to order the results by the total sales in descending order to get the top 5 most expensive products.
+
+6. **Limit to top 5**: Finally, we need to limit the results to the top 5 products.
+
+Here's the","SELECT p.name_bn, SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100)) AS total_sales
+FROM products p
+JOIN order_items oi ON p.product_id = oi.product_id
+JOIN orders o ON oi.order_id = o.order_id
+WHERE o.order_date BETWEEN '2026-11-01' AND '2026-10-31'
+GROUP BY p.product_id
+ORDER BY total_sales DESC
+LIMIT 5",1,False,False,True,False,False,,কোনো ফলাফল পাওয়া যায়নি।,,3.15
+small,q44,aggregate,২০২৬ সালে কার্ডে পেমেন্ট করা অর্ডারের গড় মূল্য কত?,"SELECT AVG(t) FROM (SELECT oi.order_id, SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) t FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.payment_method = 'কার্ড' AND o.order_date BETWEEN '2026-01-01' AND '2026-12-31' GROUP BY oi.order_id)","with cards in the year 2026. Here's a step-by-step approach to derive the SQL query:
+
+1. **Identify the relevant tables**: We need to access the `orders` table to get the payment method and the `order_items` table to get the quantity and price of each item sold.
+
+2. **Filter the orders**: We need to filter the orders to include only those made in the year 2026. This can be done using the `strftime('%Y', order_date)` function to extract the year from the `order_date`.
+
+3. **Join the tables**: We need to join the `orders` table with the `order_items` table on the `order_id` column to get the quantity and price of each item sold.
+
+4. **Filter the payments**: We need to filter the payments to include only those made with cards. This can be done using the `payment_method` column in the `orders` table.
+
+5. **Calculate the total sales**: Finally, we need to calculate the total sales by multiplying the quantity of each item sold by its price and then summing","SELECT SUM(quantity * unit_price * (1 - discount_pct / 100)) AS total_sales
+FROM orders
+JOIN order_items ON orders.order_id = order_items.order_id
+JOIN products ON order_items.product_id = products.product_id
+WHERE strftime('%Y', order_date) = '2026' AND payment_method = 'কার্ড'
+AND strftime('%m', order_date) = '11'",2,False,False,False,False,False,OperationalError: ambiguous column name: unit_price,"দুঃখিত, প্রশ্নটির জন্য সঠিক কোয়েরি বানাতে পারিনি (OperationalError: ambiguous column name: unit_price)।",,3.15
+small,q45,join,গোল্ড গ্রাহকরা ২০২৫ সালে মোট কত টাকার কেনাকাটা করেছেন?,SELECT SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN customers c ON c.customer_id = o.customer_id WHERE c.tier = 'গোল্ড' AND o.order_date BETWEEN '2025-01-01' AND '2025-12-31',"SELECT DISTINCT c.customer_id
+   FROM customers c
+   WHERE YEAR(c.joined_on) = 2025","SELECT COUNT(DISTINCT c.customer_id)
+FROM customers c
+WHERE strftime('%Y', c.joined_on) = '2025'",1,False,False,True,False,False,,"বাংলায়:
+
+1. **গোল্ড গ্রাহকরা ২০২৫ সালে মোট কত টাকার কেনাকাটা করেছেন?**
+
+   SQL: `SELECT SUM(c.amount_paid) FROM customers c WHERE strftime('%Y', c.joined_on) = '2025'`
+
+   ফলাফল: `476000`",,3.15
+small,q46,join,রাজশাহীর গ্রাহকরা কোন পেমেন্ট পদ্ধতি সবচেয়ে বেশি ব্যবহার করেন?,SELECT o.payment_method FROM orders o JOIN customers c ON c.customer_id = o.customer_id WHERE c.district = 'রাজশাহী' GROUP BY o.payment_method ORDER BY COUNT(*) DESC LIMIT 1,"SELECT 
+    customers.name,
+    SUM(order_items.quantity * order_items.unit_price * (1 - order_items.discount_pct / 100)) AS total_sales
+FROM 
+    customers
+JOIN 
+    orders ON customers.customer_id = orders.customer_id
+JOIN 
+    order_items ON orders.order_id = order_items.order_id
+WHERE 
+    orders.branch_id IN (
+        SELECT branch_id FROM branches WHERE district = 'রাজশাহী'
+    )
+GROUP BY 
+    customers.customer_id
+ORDER BY 
+    total_sales DESC
+LIMIT 1","SELECT 
+    customers.name,
+    SUM(order_items.quantity * order_items.unit_price * (1 - order_items.discount_pct / 100)) AS total_sales
+FROM 
+    customers
+JOIN 
+    orders ON customers.customer_id = orders.customer_id
+JOIN 
+    order_items ON orders.order_id = order_items.order_id
+WHERE 
+    orders.branch_id IN (
+        SELECT branch_id FROM branches WHERE district = 'রাজশাহী'
+    )
+GROUP BY 
+    customers.customer_id
+ORDER BY 
+    total_sales DESC
+LIMIT 1",0,True,False,True,False,False,,"1. **SQL Query**:
+   ```sql
+   SELECT 
+       customers.name,
+       SUM(order_items.quantity * order_items.unit_price * (1 - order_items.discount_pct / 100)) AS total_sales
+   FROM 
+       customers
+   JOIN 
+       orders ON customers.customer_id = orders.customer_id
+   JOIN 
+       order_items ON orders.order_id = order_items.order_id
+   WHERE 
+       orders.branch_id IN (
+           SELECT branch_id FROM branches WHERE district = 'রাজশাহী'
+       )
+   GROUP BY 
+       customers.customer_id
+   ORDER BY 
+       total_sales DESC
+   LIMIT 1;
+   ```
+
+2. **Explanation**:
+   - The query selects the `name` of the customer and calculates the total",,3.15
+small,q47,join,চা পাতা মোট কত প্যাকেট বিক্রি হয়েছে?,SELECT SUM(oi.quantity) FROM order_items oi JOIN products p ON p.product_id = oi.product_id WHERE p.name_bn LIKE '%চা পাতা%',"SELECT SUM(order_items.quantity) AS total_packets_sold
+FROM order_items
+JOIN orders ON order_items.order_id = orders.order_id
+JOIN products ON order_items.product_id = products.product_id
+WHERE products.category = 'চাল-ডাল'
+AND orders.order_date BETWEEN DATE('2026-11-29', '-1 month') AND DATE('2026-11-29')","SELECT SUM(order_items.quantity) AS total_packets_sold
+FROM order_items
+JOIN orders ON order_items.order_id = orders.order_id
+JOIN products ON order_items.product_id = products.product_id
+WHERE products.category = 'চাল-ডাল'
+AND orders.order_date BETWEEN DATE('2026-11-29', '-1 month') AND DATE('2026-11-29')",0,True,False,True,False,False,,2365,,3.15
+small,q48,date,এ মাসে (নভেম্বর ২০২৬) এখন পর্যন্ত মোট বিক্রি কত?,SELECT SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.order_date BETWEEN '2026-11-01' AND '2026-11-30',"SELECT SUM(T3.quantity * T3.unit_price * (1 - T3.discount_pct / 100)) AS total_sales
+FROM order_items AS T1
+JOIN orders AS T2 ON T1.order_id = T2.order_id
+JOIN products AS T3 ON T1.product_id = T3.product_id
+WHERE T2.order_date BETWEEN DATE('2026-11-29', '-1 month') AND DATE('2026-11-29')
+GROUP BY T2.branch_id","SELECT SUM(T3.quantity * T3.unit_price * (1 - T3.discount_pct / 100)) AS total_sales
+FROM order_items AS T1
+JOIN orders AS T2 ON T1.order_id = T2.order_id
+JOIN products AS T3 ON T1.product_id = T3.product_id
+WHERE T2.order_date BETWEEN DATE('2026-11-29', '-1 month') AND DATE('2026-11-29')
+GROUP BY T2.branch_id",2,False,False,False,False,False,OperationalError: no such column: T3.quantity,"দুঃখিত, প্রশ্নটির জন্য সঠিক কোয়েরি বানাতে পারিনি (OperationalError: no such column: T3.quantity)।",,3.15
+small,q49,having,"২০২৫ সালে যেসব শাখার বিক্রি ৩৫ লক্ষ টাকার বেশি, সেগুলোর নাম দাও।",SELECT b.name FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN branches b ON b.branch_id = o.branch_id WHERE o.order_date BETWEEN '2025-01-01' AND '2025-12-31' GROUP BY b.branch_id HAVING SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) > 3500000,"with the highest sales.
+
+Here's the SQL query to achieve this:
+
+```sql
+SELECT 
+    b.name AS branch_name,
+    SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100)) AS total_sales
+FROM 
+    branches b
+JOIN 
+    orders o ON b.branch_id = o.branch_id
+JOIN 
+    order_items oi ON o.order_id = oi.order_id
+WHERE","WITH the_highest_sales AS (
+    SELECT 
+        b.name AS branch_name,
+        SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100)) AS total_sales
+    FROM 
+        branches b
+    JOIN 
+        orders o ON b.branch_id = o.branch_id
+    JOIN 
+        order_items oi ON o.order_id = oi.order_id
+    WHERE 
+        o.order_date BETWEEN DATE('2025-11-29', '-1 month') AND DATE('2025-11-29')
+)
+SELECT 
+    branch_name,
+    total_sales
+FROM 
+    the_highest_sales
+ORDER BY 
+    total_sales DESC
+LIMIT 3",1,False,False,True,False,False,,"branch_name | total_sales
+মিরপুর শাখা | 1907148.61",,3.15
+small+lora,q01,simple,মোট কয়টি পণ্য আছে?,SELECT COUNT(*) FROM products,SELECT COUNT(*) FROM products,SELECT COUNT(*) FROM products,0,True,True,True,True,True,,28,True,3.0
+small+lora,q02,simple,কোন কোন জেলায় আমাদের শাখা আছে?,SELECT DISTINCT district FROM branches,"SELECT b.name FROM branches b WHERE b.district IN ('ঢাকা', 'চট্টগ্রাম', 'সিলেট', 'রাজশাহী', 'খুলনা', 'বরিশাল')","SELECT b.name FROM branches b WHERE b.district IN ('ঢাকা', 'চট্টগ্রাম', 'সিলেট', 'রাজশাহী', 'খুলনা', 'বরিশাল')",0,True,False,True,False,False,,"ঢাকা শাখা, চট্টগ্রাম শাখা, সিলেট শাখা, রাজশাহী শাখা, খুলনা শাখা, বরিশাল শাখা",,3.0
+small+lora,q03,topk,সবচেয়ে দামি পণ্যের নাম কী?,SELECT name_bn FROM products ORDER BY unit_price DESC LIMIT 1,SELECT name_bn FROM products WHERE unit_price = (SELECT MAX(unit_price) FROM products),SELECT name_bn FROM products WHERE unit_price = (SELECT MAX(unit_price) FROM products),0,True,True,True,True,True,,নাজিরশাইল চাল ৫ কেজি,,3.0
+small+lora,q04,simple,'পানীয়' ক্যাটাগরিতে কয়টি পণ্য আছে?,SELECT COUNT(*) FROM products WHERE category = 'পানীয়',SELECT COUNT(*) FROM products WHERE category = 'পানীয়',SELECT COUNT(*) FROM products WHERE category = 'পানীয়',0,True,True,True,True,True,,4,True,3.0
+small+lora,q05,simple,ঢাকায় আমাদের কয়টি শাখা আছে?,SELECT COUNT(*) FROM branches WHERE district = 'ঢাকা',SELECT COUNT(*) FROM branches WHERE district = 'ঢাকা',SELECT COUNT(*) FROM branches WHERE district = 'ঢাকা',0,True,True,True,True,True,,ঢাকা আমাদের কয়টি শাখা আছে? 3,True,3.0
+small+lora,q06,simple,মোট গ্রাহক কতজন?,SELECT COUNT(*) FROM customers,SELECT COUNT(*) FROM customers,SELECT COUNT(*) FROM customers,0,True,True,True,True,True,,4000,True,3.0
+small+lora,q07,simple,গোল্ড টিয়ারের নারী গ্রাহক কতজন আছেন?,SELECT COUNT(*) FROM customers WHERE tier = 'গোল্ড' AND gender = 'নারী',SELECT COUNT(*) FROM customers WHERE tier = 'গোল্ড' AND gender = 'নারী',SELECT COUNT(*) FROM customers WHERE tier = 'গোল্ড' AND gender = 'নারী',0,True,True,True,True,True,,194,True,3.0
+small+lora,q08,simple,১৫০ টাকার বেশি দামের পণ্যগুলো কী কী?,SELECT name_bn FROM products WHERE unit_price > 150,SELECT name_bn FROM products WHERE unit_price > 150,SELECT name_bn FROM products WHERE unit_price > 150,0,True,True,True,True,True,,"মিনিকেট চাল ৫ কেজি
+নাজিরশাইল চাল ৫ কেজি
+মুগ ডাল ১ কেজি
+সয়াবিন তেল ১ লিটার
+চা পাতা ৪০০ গ্রাম
+মিষ্টি দই ৫০০ গ্রাম
+গুঁড়া দুধ ৫০০ গ্রাম
+শ্যাম্প",,3.0
+small+lora,q09,simple,সয়াবিন তেলের দাম কত?,SELECT unit_price FROM products WHERE name_bn LIKE '%সয়াবিন%',SELECT unit_price FROM products WHERE name_bn = 'সয়াবিন তেল',SELECT unit_price FROM products WHERE name_bn = 'সয়াবিন তেল',0,True,False,True,False,False,,কোনো ফলাফল পাওয়া যায়নি।,,3.0
+small+lora,q10,topk,সবচেয়ে সস্তা ৩টি পণ্যের নাম ও দাম দেখাও।,"SELECT name_bn, unit_price FROM products ORDER BY unit_price ASC LIMIT 3","SELECT p.name_bn, p.unit_price FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id WHERE o.order_date BETWEEN '2026-01-01' AND '2026-11-28' GROUP BY p.product_id ORDER BY SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) DESC LIMIT 3","SELECT p.name_bn, p.unit_price FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id WHERE o.order_date BETWEEN '2026-01-01' AND '2026-11-28' GROUP BY p.product_id ORDER BY SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) DESC LIMIT 3",0,True,False,True,False,False,,"মিনিকেট চাল ৫ কেজি | 420.00
+নাজিরশাইল চাল ৫ কেজি | 480.00
+গুঁড়া দুধ ৫০০ গ্রাম | 450.00",,3.0
+small+lora,q11,groupby,কোন ক্যাটাগরিতে পণ্যের সংখ্যা সবচেয়ে বেশি?,SELECT category FROM products GROUP BY category ORDER BY COUNT(*) DESC LIMIT 1,SELECT p.category FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id WHERE o.order_date BETWEEN '2026-01-01' AND '2026-11-28' GROUP BY p.category ORDER BY COUNT(*) DESC LIMIT 1,SELECT p.category FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id WHERE o.order_date BETWEEN '2026-01-01' AND '2026-11-28' GROUP BY p.category ORDER BY COUNT(*) DESC LIMIT 1,0,True,True,True,True,True,,তেল-মসলা,,3.0
+small+lora,q12,groupby,প্রতিটি জেলায় কয়টি করে শাখা আছে?,"SELECT district, COUNT(*) FROM branches GROUP BY district","SELECT b.district, COUNT(*) FROM orders o JOIN branches b ON b.branch_id = o.branch_id WHERE o.order_date BETWEEN '2026-01-01' AND '2026-11-28' GROUP BY b.district","SELECT b.district, COUNT(*) FROM orders o JOIN branches b ON b.branch_id = o.branch_id WHERE o.order_date BETWEEN '2026-01-01' AND '2026-11-28' GROUP BY b.district",0,True,False,True,False,False,,"খুলনা | 1954
+চট্টগ্রাম | 6857
+ঢাকা | 11278
+বরিশাল | 1719
+রাজশাহী | 2018
+সিলেট | 2203",,3.0
+small+lora,q13,groupby,পুরুষ ও নারী গ্রাহকের সংখ্যা আলাদা করে দেখাও।,"SELECT gender, COUNT(*) FROM customers GROUP BY gender",SELECT COUNT(*) FROM customers WHERE gender = 'পুরুষ',SELECT COUNT(*) FROM customers WHERE gender = 'পুরুষ',0,True,False,True,False,False,,পুরুষ ও নারী গ্রাহকের সংখ্যা: 2183,,3.0
+small+lora,q14,groupby,কোন জেলার গ্রাহক সংখ্যা সবচেয়ে বেশি?,SELECT district FROM customers GROUP BY district ORDER BY COUNT(*) DESC LIMIT 1,SELECT b.district FROM orders o JOIN branches b ON b.branch_id = o.branch_id WHERE o.order_date BETWEEN '2026-01-01' AND '2026-11-28' GROUP BY b.branch_id ORDER BY COUNT(*) DESC LIMIT 1,SELECT b.district FROM orders o JOIN branches b ON b.branch_id = o.branch_id WHERE o.order_date BETWEEN '2026-01-01' AND '2026-11-28' GROUP BY b.branch_id ORDER BY COUNT(*) DESC LIMIT 1,0,True,False,True,False,False,,ঢাকা,,3.0
+small+lora,q15,date,২০২৬ সালে নতুন কতজন গ্রাহক যোগ দিয়েছেন?,SELECT COUNT(*) FROM customers WHERE joined_on BETWEEN '2026-01-01' AND '2026-12-31',SELECT COUNT(*) FROM customers WHERE joined_on BETWEEN '2026-01-01' AND '2026-12-31',SELECT COUNT(*) FROM customers WHERE joined_on BETWEEN '2026-01-01' AND '2026-12-31',0,True,True,True,True,True,,১৩৭ জন গ্রাহক যোগ দিয়েছেন.,False,3.0
+small+lora,q16,date,২০২৫ সালে মোট কয়টি অর্ডার হয়েছে?,SELECT COUNT(*) FROM orders WHERE order_date BETWEEN '2025-01-01' AND '2025-12-31',SELECT COUNT(*) FROM orders o WHERE o.order_date BETWEEN '2025-01-01' AND '2025-12-31',SELECT COUNT(*) FROM orders o WHERE o.order_date BETWEEN '2025-01-01' AND '2025-12-31',0,True,True,True,True,True,,SELECT COUNT(*) FROM orders o WHERE o.order_date BETWEEN '2025-01-01' AND '2025-12-31',False,3.0
+small+lora,q17,simple,বিকাশে পেমেন্ট করা অর্ডার মোট কয়টি?,SELECT COUNT(*) FROM orders WHERE payment_method = 'বিকাশ',SELECT COUNT(*) FROM orders o WHERE o.payment_method = 'বিকাশ',SELECT COUNT(*) FROM orders o WHERE o.payment_method = 'বিকাশ',0,True,True,True,True,True,,20205,True,3.0
+small+lora,q18,groupby,প্রতিটি পেমেন্ট পদ্ধতিতে কয়টি অর্ডার হয়েছে?,"SELECT payment_method, COUNT(*) FROM orders GROUP BY payment_method","SELECT o.payment_method, COUNT(*) FROM orders o WHERE o.order_date BETWEEN '2026-01-01' AND '2026-11-28' GROUP BY o.payment_method","SELECT o.payment_method, COUNT(*) FROM orders o WHERE o.order_date BETWEEN '2026-01-01' AND '2026-11-28' GROUP BY o.payment_method",0,True,False,True,False,False,,"কার্ড | 4707
+ক্যাশ | 11717
+নগদ | 3093
+বিকাশ | 6512",,3.0
+small+lora,q19,date,গত ৭ দিনে মোট কয়টি অর্ডার হয়েছে?,SELECT COUNT(*) FROM orders WHERE order_date BETWEEN '2026-11-22' AND '2026-11-28',SELECT COUNT(*) FROM orders o WHERE o.order_date BETWEEN '2026-11-22' AND '2026-11-28',SELECT COUNT(*) FROM orders o WHERE o.order_date BETWEEN '2026-11-22' AND '2026-11-28',0,True,True,True,True,True,,7,False,3.0
+small+lora,q20,simple,ওয়াক-ইন (নিবন্ধন ছাড়া) গ্রাহকদের অর্ডার কয়টি?,SELECT COUNT(*) FROM orders WHERE customer_id IS NULL,SELECT COUNT(*) FROM orders o WHERE o.customer_id = (SELECT customer_id FROM customers WHERE name_bn LIKE '%ওয়াক-ইন%'),SELECT COUNT(*) FROM orders o WHERE o.customer_id = (SELECT customer_id FROM customers WHERE name LIKE '%ওয়াক-ইন%'),1,False,False,True,False,False,,0,,3.0
+small+lora,q21,date,২০২৬ সালে শুক্রবারে মোট কয়টি অর্ডার হয়েছে?,"SELECT COUNT(*) FROM orders WHERE order_date BETWEEN '2026-01-01' AND '2026-12-31' AND strftime('%w', order_date) = '5'","SELECT COUNT(*) FROM orders WHERE order_date BETWEEN '2026-01-01' AND '2026-12-31' AND strftime('%w', order_date) = '5'","SELECT COUNT(*) FROM orders WHERE order_date BETWEEN '2026-01-01' AND '2026-12-31' AND strftime('%w', order_date) = '5'",0,True,True,True,True,True,,২০২৬ সালে শুক্রবারে মোট কয়টি অর্ডার হয়েছে? 4093,True,3.0
+small+lora,q22,date,গত মাসে প্রতিদিন গড়ে কয়টি অর্ডার হয়েছে?,SELECT COUNT(*) * 1.0 / COUNT(DISTINCT order_date) FROM orders o WHERE o.order_date BETWEEN '2026-10-01' AND '2026-10-31',SELECT COUNT(*) FROM orders o WHERE o.order_date BETWEEN '2026-10-31' AND '2026-11-28',SELECT COUNT(*) FROM orders o WHERE o.order_date BETWEEN '2026-10-31' AND '2026-11-28',0,True,False,True,False,False,,SELECT COUNT(*) FROM orders o WHERE o.order_date BETWEEN '2026-10-31' AND '2026-11-28',,3.0
+small+lora,q23,join,মিরপুর শাখায় ২০২৬ সালে মোট কয়টি অর্ডার হয়েছে?,SELECT COUNT(*) FROM orders o JOIN branches b ON b.branch_id = o.branch_id WHERE b.name LIKE '%মিরপুর%' AND o.order_date BETWEEN '2026-01-01' AND '2026-12-31',SELECT COUNT(*) FROM orders o WHERE o.branch_id = (SELECT branch_id FROM branches WHERE name_bn = 'মিরপুর'),SELECT COUNT(*) FROM orders o WHERE o.branch_id = (SELECT branch_id FROM branches WHERE name = 'মিরপুর'),1,False,False,True,False,False,,2,,3.0
+small+lora,q24,date,২০২৫ সালের কোন মাসে সবচেয়ে বেশি অর্ডার হয়েছে? (YYYY-MM আকারে),"SELECT strftime('%Y-%m', order_date) m FROM orders WHERE order_date BETWEEN '2025-01-01' AND '2025-12-31' GROUP BY m ORDER BY COUNT(*) DESC LIMIT 1","SELECT strftime('%Y-%m', order_date) m FROM orders WHERE order_date BETWEEN '2025-01-01' AND '2025-12-31' GROUP BY m ORDER BY COUNT(*) DESC LIMIT 1","SELECT strftime('%Y-%m', order_date) m FROM orders WHERE order_date BETWEEN '2025-01-01' AND '2025-12-31' GROUP BY m ORDER BY COUNT(*) DESC LIMIT 1",0,True,True,True,True,True,,2025-03,,3.0
+small+lora,q25,aggregate,প্রতি অর্ডারে গড়ে কয়টি আইটেম লাইন থাকে?,"SELECT AVG(c) FROM (SELECT order_id, COUNT(*) c FROM order_items GROUP BY order_id)",SELECT COUNT(*) FROM order_items WHERE order_id IN (SELECT order_id FROM orders WHERE order_date BETWEEN '2026-10-01' AND '2026-10-31'),SELECT COUNT(*) FROM order_items WHERE order_id IN (SELECT order_id FROM orders WHERE order_date BETWEEN '2026-10-01' AND '2026-10-31'),0,True,False,True,False,False,,SELECT COUNT(*) FROM order_items WHERE order_id IN (SELECT order_id FROM orders WHERE order_date BETWEEN '2026-10-01' AND '2026-10-31'),,3.0
+small+lora,q26,join,গত মাসে ঢাকার কোন শাখায় সবচেয়ে কম অর্ডার হয়েছে?,SELECT b.name FROM orders o JOIN branches b ON b.branch_id = o.branch_id WHERE b.district = 'ঢাকা' AND o.order_date BETWEEN '2026-10-01' AND '2026-10-31' GROUP BY b.branch_id ORDER BY COUNT(*) ASC LIMIT 1,SELECT b.name FROM orders o JOIN branches b ON b.branch_id = o.branch_id WHERE b.district = 'ঢাকা' AND o.order_date BETWEEN '2026-10-01' AND '2026-10-31' GROUP BY b.branch_id ORDER BY COUNT(*) ASC LIMIT 1,SELECT b.name FROM orders o JOIN branches b ON b.branch_id = o.branch_id WHERE b.district = 'ঢাকা' AND o.order_date BETWEEN '2026-10-01' AND '2026-10-31' GROUP BY b.branch_id ORDER BY COUNT(*) ASC LIMIT 1,0,True,True,True,True,True,,ঢাকা শাখায় সবচেয়ে কম অর্ডার হয়েছে জাতি শাখা।,,3.0
+small+lora,q27,date,গত মাসে মোট বিক্রি কত টাকা?,SELECT SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.order_date BETWEEN '2026-10-01' AND '2026-10-31',SELECT SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.order_date BETWEEN '2026-10-01' AND '2026-10-31',SELECT SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.order_date BETWEEN '2026-10-01' AND '2026-10-31',0,True,True,True,True,True,,2015871.87,True,3.0
+small+lora,q28,banglish,gato mase total koto taka bikri hoyeche?,SELECT SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.order_date BETWEEN '2026-10-01' AND '2026-10-31',SELECT SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.order_date BETWEEN '2026-10-01' AND '2026-10-31',SELECT SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.order_date BETWEEN '2026-10-01' AND '2026-10-31',0,True,True,True,True,True,,gato mase total koto taka bikri hoyeche? 2015871.87,True,3.0
+small+lora,q29,join,গত মাসে সবচেয়ে বেশি বিক্রি হয়েছে কোন পণ্য?,SELECT p.name_bn FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id WHERE o.order_date BETWEEN '2026-10-01' AND '2026-10-31' GROUP BY p.product_id ORDER BY SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) DESC LIMIT 1,SELECT p.name_bn FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id WHERE o.order_date BETWEEN '2026-10-01' AND '2026-10-31' GROUP BY p.product_id ORDER BY SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) DESC LIMIT 1,SELECT p.name_bn FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id WHERE o.order_date BETWEEN '2026-10-01' AND '2026-10-31' GROUP BY p.product_id ORDER BY SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) DESC LIMIT 1,0,True,True,True,True,True,,মিনিকেট চাল ৫ কেজি,,3.0
+small+lora,q30,join,গত মাসে সবচেয়ে বেশি পরিমাণে (ইউনিট সংখ্যায়) বিক্রি হয়েছে কোন পণ্য?,SELECT p.name_bn FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id WHERE o.order_date BETWEEN '2026-10-01' AND '2026-10-31' GROUP BY p.product_id ORDER BY SUM(oi.quantity) DESC LIMIT 1,SELECT p.name_bn FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id WHERE o.order_date BETWEEN '2026-10-01' AND '2026-10-31' GROUP BY p.product_id ORDER BY SUM(oi.quantity) DESC LIMIT 1,SELECT p.name_bn FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id WHERE o.order_date BETWEEN '2026-10-01' AND '2026-10-31' GROUP BY p.product_id ORDER BY SUM(oi.quantity) DESC LIMIT 1,0,True,True,True,True,True,,SELECT p.name_bn FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id WHERE o.order_date BETWEEN '2026-10-01' AND '2026-10-31' GROUP BY p.product_id ORDER BY SUM(oi.quantity) DESC LIMIT 1,,3.0
+small+lora,q31,join,এ বছর (২০২৬) কোন শাখার বিক্রি সবচেয়ে বেশি?,SELECT b.name FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN branches b ON b.branch_id = o.branch_id WHERE o.order_date BETWEEN '2026-01-01' AND '2026-12-31' GROUP BY b.branch_id ORDER BY SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) DESC LIMIT 1,SELECT b.name FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN branches b ON b.branch_id = o.branch_id WHERE o.order_date BETWEEN '2026-01-01' AND '2026-11-28' GROUP BY b.branch_id ORDER BY SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) DESC LIMIT 1,SELECT b.name FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN branches b ON b.branch_id = o.branch_id WHERE o.order_date BETWEEN '2026-01-01' AND '2026-11-28' GROUP BY b.branch_id ORDER BY SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) DESC LIMIT 1,0,True,True,True,True,True,,ধানমন্ডি শাখা,,3.0
+small+lora,q32,join,চট্টগ্রামের শাখাগুলোর গত মাসের মোট বিক্রি কত?,SELECT SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN branches b ON b.branch_id = o.branch_id WHERE b.district = 'চট্টগ্রাম' AND o.order_date BETWEEN '2026-10-01' AND '2026-10-31',SELECT SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN branches b ON b.branch_id = o.branch_id WHERE b.district = 'চট্টগ্রাম' AND o.order_date BETWEEN '2026-10-01' AND '2026-10-31',SELECT SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN branches b ON b.branch_id = o.branch_id WHERE b.district = 'চট্টগ্রাম' AND o.order_date BETWEEN '2026-10-01' AND '2026-10-31',0,True,True,True,True,True,,চট্টগ্রামের শাখাগুলোর গত মাসের মোট বিক্রি হয় ৳574836.25।,True,3.0
+small+lora,q33,date,"২০২৫ সালের প্রতি মাসের মোট বিক্রি দেখাও (মাস YYYY-MM আকারে, ক্রমানুসারে)।","SELECT strftime('%Y-%m', o.order_date) m, SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.order_date BETWEEN '2025-01-01' AND '2025-12-31' GROUP BY m ORDER BY m","SELECT strftime('%Y-%m', o.order_date) m, SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.order_date BETWEEN '2025-01-01' AND '2025-12-31' GROUP BY m ORDER BY m","SELECT strftime('%Y-%m', o.order_date) m, SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.order_date BETWEEN '2025-01-01' AND '2025-12-31' GROUP BY m ORDER BY m",0,True,True,True,True,True,,"2025-01 | 2391477.45
+2025-02 | 2470584.45
+2025-03 | 2569948.85
+2025-04 | 2651210.04
+2025-05 | 2669845.43
+2025-06 | 2318930.41
+2025-07 | 2157070.74
+2025-08 | 1873563.73",,3.0
+small+lora,q34,aggregate,গড় অর্ডার মূল্য কত টাকা?,"SELECT AVG(t) FROM (SELECT oi.order_id, SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) t FROM order_items oi GROUP BY oi.order_id)",SELECT o.order_date FROM orders o WHERE o.order_id = (SELECT oi.order_id FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE oi.product_id = (SELECT p.product_id FROM products p WHERE p.name_bn LIKE '%গড়%') AND o.order_date BETWEEN '2026-10-01' AND '2026-10-31'),SELECT o.order_date FROM orders o WHERE o.order_id = (SELECT oi.order_id FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE oi.product_id = (SELECT p.product_id FROM products p WHERE p.name_bn LIKE '%গড়%') AND o.order_date BETWEEN '2026-10-01' AND '2026-10-31'),0,True,False,True,False,False,,কোনো ফলাফল পাওয়া যায়নি।,,3.0
+small+lora,q35,join,'দুগ্ধজাত' ক্যাটাগরির ২০২৬ সালের মোট বিক্রি কত?,SELECT SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id WHERE p.category = 'দুগ্ধজাত' AND o.order_date BETWEEN '2026-01-01' AND '2026-12-31',SELECT SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id WHERE p.category = 'দুগ্ধজাত' AND o.order_date BETWEEN '2026-01-01' AND '2026-12-31',SELECT SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id WHERE p.category = 'দুগ্ধজাত' AND o.order_date BETWEEN '2026-01-01' AND '2026-12-31',0,True,True,True,True,True,,4420919.44,True,3.0
+small+lora,q36,date,২০২৫ সালে সেমাই কোন মাসে সবচেয়ে বেশি বিক্রি হয়েছে? (YYYY-MM),"SELECT strftime('%Y-%m', o.order_date) m FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id WHERE p.name_bn LIKE '%সেমাই%' AND o.order_date BETWEEN '2025-01-01' AND '2025-12-31' GROUP BY m ORDER BY SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) DESC LIMIT 1","SELECT strftime('%Y-%m', o.order_date) m FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id WHERE p.name_bn LIKE '%সেমাই%' AND o.order_date BETWEEN '2025-01-01' AND '2025-12-31' GROUP BY m ORDER BY SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) DESC LIMIT 1","SELECT strftime('%Y-%m', o.order_date) m FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id WHERE p.name_bn LIKE '%সেমাই%' AND o.order_date BETWEEN '2025-01-01' AND '2025-12-31' GROUP BY m ORDER BY SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) DESC LIMIT 1",0,True,True,True,True,True,,2025-03,,3.0
+small+lora,q37,join,সিলেটের শাখা থেকে ২০২৬ সালে কোন পণ্য সবচেয়ে বেশি বিক্রি হয়েছে?,SELECT p.name_bn FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id JOIN branches b ON b.branch_id = o.branch_id WHERE b.district = 'সিলেট' AND o.order_date BETWEEN '2026-01-01' AND '2026-12-31' GROUP BY p.product_id ORDER BY SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) DESC LIMIT 1,SELECT p.name_bn FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id WHERE o.order_date BETWEEN '2026-01-01' AND '2026-12-31' AND o.branch_id IN (SELECT branch_id FROM branches WHERE district = 'সিলেট') GROUP BY p.product_id ORDER BY SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) DESC LIMIT 1,SELECT p.name_bn FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id WHERE o.order_date BETWEEN '2026-01-01' AND '2026-12-31' AND o.branch_id IN (SELECT branch_id FROM branches WHERE district = 'সিলেট') GROUP BY p.product_id ORDER BY SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) DESC LIMIT 1,0,True,True,True,True,True,,মিনিকেট চাল ৫ কেজি,,3.0
+small+lora,q38,simple,১০% ছাড়ে কয়টি লাইন আইটেম বিক্রি হয়েছে?,SELECT COUNT(*) FROM order_items WHERE discount_pct = 10,SELECT COUNT(*) FROM order_items oi WHERE oi.order_id IN (SELECT o.order_id FROM orders o WHERE o.order_date BETWEEN '2026-10-01' AND '2026-10-31'),SELECT COUNT(*) FROM order_items oi WHERE oi.order_id IN (SELECT o.order_id FROM orders o WHERE o.order_date BETWEEN '2026-10-01' AND '2026-10-31'),0,True,False,True,False,False,,5840,,3.0
+small+lora,q39,aggregate,২০২৫ সালে ডিসকাউন্ট বাবদ মোট কত টাকা ছাড় দেওয়া হয়েছে?,SELECT SUM(oi.quantity * oi.unit_price * oi.discount_pct / 100.0) FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.order_date BETWEEN '2025-01-01' AND '2025-12-31',SELECT SUM(oi.quantity * oi.unit_price * oi.discount_pct / 100.0) FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.order_date BETWEEN '2025-01-01' AND '2025-12-31',SELECT SUM(oi.quantity * oi.unit_price * oi.discount_pct / 100.0) FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.order_date BETWEEN '2025-01-01' AND '2025-12-31',0,True,True,True,True,True,,৩৭১০০০.৭0,False,3.0
+small+lora,q40,join,কোন গ্রাহক সবচেয়ে বেশি টাকার কেনাকাটা করেছেন?,SELECT c.name FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN customers c ON c.customer_id = o.customer_id GROUP BY c.customer_id ORDER BY SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) DESC LIMIT 1,SELECT c.name FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN customers c ON c.customer_id = o.customer_id WHERE o.order_date BETWEEN '2026-01-01' AND '2026-11-28' GROUP BY c.customer_id ORDER BY SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) DESC LIMIT 1,SELECT c.name FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN customers c ON c.customer_id = o.customer_id WHERE o.order_date BETWEEN '2026-01-01' AND '2026-11-28' GROUP BY c.customer_id ORDER BY SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) DESC LIMIT 1,0,True,False,True,False,False,,সুমাইয়া চৌধুরী,,3.0
+small+lora,q41,compare,২০২৪-এর তুলনায় ২০২৫ সালে মোট বিক্রি কত শতাংশ বেড়েছে?,SELECT (SUM(CASE WHEN o.order_date LIKE '2025%' THEN oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0) END) - SUM(CASE WHEN o.order_date LIKE '2024%' THEN oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0) END)) * 100.0 / SUM(CASE WHEN o.order_date LIKE '2024%' THEN oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0) END) FROM order_items oi JOIN orders o ON o.order_id = oi.order_id,SELECT (SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.order_date BETWEEN '2025-01-01' AND '2025-12-31') * 100.0 / SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.order_date BETWEEN '2024-01-01' AND '2024-12-31',SELECT (SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.order_date BETWEEN '2025-01-01' AND '2025-12-31') * 100.0 / SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.order_date BETWEEN '2024-01-01' AND '2024-12-31',2,False,False,False,False,False,"syntax error: Expecting ). Line 1, Col: 77.","দুঃখিত, প্রশ্নটির জন্য সঠিক কোয়েরি বানাতে পারিনি (syntax error: Expecting ). Line 1, Col: 77.)।",,3.0
+small+lora,q42,groupby,২০২৬ সালে প্রতিটি ক্যাটাগরির মোট বিক্রি বেশি থেকে কম ক্রমে দেখাও।,"SELECT p.category, SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) s FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id WHERE o.order_date BETWEEN '2026-01-01' AND '2026-12-31' GROUP BY p.category ORDER BY s DESC","SELECT p.category, SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) s FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id WHERE o.order_date BETWEEN '2026-01-01' AND '2026-12-31' GROUP BY p.category ORDER BY s DESC","SELECT p.category, SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) s FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id WHERE o.order_date BETWEEN '2026-01-01' AND '2026-12-31' GROUP BY p.category ORDER BY s DESC",0,True,True,True,True,True,,"চাল-ডাল | ৳93,079,15.68
+তেল-মসলা | ৳47,287,39.06
+দুগ্ধজাত | ৳44,209,19.44
+প্রসাধনী | ৳36,263,05.48
+পানীয় | ৳29,517,26.40
+স্ন্যাকস | ৳17,780,23.24",,3.0
+small+lora,q43,topk,সব সময় মিলিয়ে আয়ের দিক থেকে সেরা ৫টি পণ্য কোনগুলো?,SELECT p.name_bn FROM order_items oi JOIN products p ON p.product_id = oi.product_id GROUP BY p.product_id ORDER BY SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) DESC LIMIT 5,SELECT p.name_bn FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id WHERE o.order_date BETWEEN '2026-01-01' AND '2026-11-28' GROUP BY p.product_id ORDER BY SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) DESC LIMIT 5,SELECT p.name_bn FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id WHERE o.order_date BETWEEN '2026-01-01' AND '2026-11-28' GROUP BY p.product_id ORDER BY SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) DESC LIMIT 5,0,True,True,True,True,True,,"মিনিকেট চাল ৫ কেজি
+নাজিরশাইল চাল ৫ কেজি
+গুঁড়া দুধ ৫০০ গ্রাম
+সয়াবিন তেল ১ লিটার
+চা পাতা ৪০০ গ্রাম",,3.0
+small+lora,q44,aggregate,২০২৬ সালে কার্ডে পেমেন্ট করা অর্ডারের গড় মূল্য কত?,"SELECT AVG(t) FROM (SELECT oi.order_id, SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) t FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.payment_method = 'কার্ড' AND o.order_date BETWEEN '2026-01-01' AND '2026-12-31' GROUP BY oi.order_id)",SELECT AVG(oi.unit_price) FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.payment_method = 'কার্ড' AND o.order_date BETWEEN '2026-01-01' AND '2026-12-31',SELECT AVG(oi.unit_price) FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.payment_method = 'কার্ড' AND o.order_date BETWEEN '2026-01-01' AND '2026-12-31',0,True,False,True,False,False,,১৭৬.২৫ টাকার,,3.0
+small+lora,q45,join,গোল্ড গ্রাহকরা ২০২৫ সালে মোট কত টাকার কেনাকাটা করেছেন?,SELECT SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN customers c ON c.customer_id = o.customer_id WHERE c.tier = 'গোল্ড' AND o.order_date BETWEEN '2025-01-01' AND '2025-12-31',SELECT SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN customers c ON c.customer_id = o.customer_id WHERE c.tier = 'গোল্ড' AND o.order_date BETWEEN '2025-01-01' AND '2025-12-31',SELECT SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN customers c ON c.customer_id = o.customer_id WHERE c.tier = 'গোল্ড' AND o.order_date BETWEEN '2025-01-01' AND '2025-12-31',0,True,True,True,True,True,,"৳15,983,798.37",False,3.0
+small+lora,q46,join,রাজশাহীর গ্রাহকরা কোন পেমেন্ট পদ্ধতি সবচেয়ে বেশি ব্যবহার করেন?,SELECT o.payment_method FROM orders o JOIN customers c ON c.customer_id = o.customer_id WHERE c.district = 'রাজশাহী' GROUP BY o.payment_method ORDER BY COUNT(*) DESC LIMIT 1,SELECT o.payment_method FROM orders o WHERE o.branch_id IN (SELECT branch_id FROM branches WHERE district = 'রাজশাহী') AND o.order_date BETWEEN '2026-01-01' AND '2026-11-28' GROUP BY o.payment_method ORDER BY COUNT(*) DESC LIMIT 1,SELECT o.payment_method FROM orders o WHERE o.branch_id IN (SELECT branch_id FROM branches WHERE district = 'রাজশাহী') AND o.order_date BETWEEN '2026-01-01' AND '2026-11-28' GROUP BY o.payment_method ORDER BY COUNT(*) DESC LIMIT 1,0,True,True,True,True,True,,ক্যাশ,,3.0
+small+lora,q47,join,চা পাতা মোট কত প্যাকেট বিক্রি হয়েছে?,SELECT SUM(oi.quantity) FROM order_items oi JOIN products p ON p.product_id = oi.product_id WHERE p.name_bn LIKE '%চা পাতা%',SELECT SUM(oi.quantity) FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id WHERE p.name_bn LIKE '%চা পাতা%' AND o.order_date BETWEEN '2026-01-01' AND '2026-11-28',SELECT SUM(oi.quantity) FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id WHERE p.name_bn LIKE '%চা পাতা%' AND o.order_date BETWEEN '2026-01-01' AND '2026-11-28',0,True,False,True,False,False,,চা পাতা মোট কত প্যাকেট বিক্রি হয়েছে? 5572,,3.0
+small+lora,q48,date,এ মাসে (নভেম্বর ২০২৬) এখন পর্যন্ত মোট বিক্রি কত?,SELECT SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.order_date BETWEEN '2026-11-01' AND '2026-11-30',SELECT SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.order_date BETWEEN '2026-11-01' AND '2026-11-28',SELECT SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.order_date BETWEEN '2026-11-01' AND '2026-11-28',0,True,True,True,True,True,,1829807.90,True,3.0
+small+lora,q49,having,"২০২৫ সালে যেসব শাখার বিক্রি ৩৫ লক্ষ টাকার বেশি, সেগুলোর নাম দাও।",SELECT b.name FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN branches b ON b.branch_id = o.branch_id WHERE o.order_date BETWEEN '2025-01-01' AND '2025-12-31' GROUP BY b.branch_id HAVING SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) > 3500000,SELECT b.name FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN branches b ON b.branch_id = o.branch_id WHERE o.order_date BETWEEN '2025-01-01' AND '2025-12-31' GROUP BY b.branch_id HAVING SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) > 3500000 ORDER BY SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) DESC LIMIT 1,SELECT b.name FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN branches b ON b.branch_id = o.branch_id WHERE o.order_date BETWEEN '2025-01-01' AND '2025-12-31' GROUP BY b.branch_id HAVING SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) > 3500000 ORDER BY SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) DESC LIMIT 1,0,True,False,True,False,False,,ধানমন্ডি শাখা,,3.0
+big,q01,simple,মোট কয়টি পণ্য আছে?,SELECT COUNT(*) FROM products,SELECT COUNT(*) FROM products,SELECT COUNT(*) FROM products,0,True,True,True,True,True,,মোট 28টি পণ্য আছে।,True,4.19
+big,q02,simple,কোন কোন জেলায় আমাদের শাখা আছে?,SELECT DISTINCT district FROM branches,SELECT DISTINCT district FROM branches,SELECT DISTINCT district FROM branches,0,True,True,True,True,True,,"আমাদের শাখা ঢাকা, চট্টগ্রাম, সিলেট, রাজশাহী, খুলনা এবং বরিশাল জেলায় আছে।",,4.19
+big,q03,topk,সবচেয়ে দামি পণ্যের নাম কী?,SELECT name_bn FROM products ORDER BY unit_price DESC LIMIT 1,SELECT name_bn FROM products ORDER BY unit_price DESC LIMIT 1,SELECT name_bn FROM products ORDER BY unit_price DESC LIMIT 1,0,True,True,True,True,True,,"সবচেয়ে দামি পণ্যের নাম ""নাজিরশাইল চাল""।",,4.19
+big,q04,simple,'পানীয়' ক্যাটাগরিতে কয়টি পণ্য আছে?,SELECT COUNT(*) FROM products WHERE category = 'পানীয়',SELECT COUNT(*) FROM products WHERE category = 'পানীয়',SELECT COUNT(*) FROM products WHERE category = 'পানীয়',0,True,True,True,True,True,,পানীয় ক্যাটাগরিতে ৪টি পণ্য আছে।,True,4.19
+big,q05,simple,ঢাকায় আমাদের কয়টি শাখা আছে?,SELECT COUNT(*) FROM branches WHERE district = 'ঢাকা',SELECT COUNT(*) FROM branches WHERE district = 'ঢাকা',SELECT COUNT(*) FROM branches WHERE district = 'ঢাকা',0,True,True,True,True,True,,ঢাকায় ৩টি শাখা আছে।,True,4.19
+big,q06,simple,মোট গ্রাহক কতজন?,SELECT COUNT(*) FROM customers,SELECT COUNT(customer_id) AS total_customers FROM customers,SELECT COUNT(customer_id) AS total_customers FROM customers,0,True,True,True,True,True,,মোট গ্রাহক 4000জন।,True,4.19
+big,q07,simple,গোল্ড টিয়ারের নারী গ্রাহক কতজন আছেন?,SELECT COUNT(*) FROM customers WHERE tier = 'গোল্ড' AND gender = 'নারী',SELECT COUNT(*) FROM customers WHERE gender = 'নারী' AND tier = 'গোল্ড',SELECT COUNT(*) FROM customers WHERE gender = 'নারী' AND tier = 'গোল্ড',0,True,True,True,True,True,,গোল্ড টিয়ারের নারী গ্রাহক ১৯৪জন আছে।,True,4.19
+big,q08,simple,১৫০ টাকার বেশি দামের পণ্যগুলো কী কী?,SELECT name_bn FROM products WHERE unit_price > 150,SELECT name_bn FROM products WHERE unit_price > 150,SELECT name_bn FROM products WHERE unit_price > 150,0,True,True,True,True,True,,"১৫০ টাকার বেশি দামের পণ্যগুলো হল: মিনিকেট চাল ৫ কেজি, নাজিরশাইল চাল ৫ কেজি, মুগ ডাল ১ কেজি, সয়াবিন তেল ১ লিটার, চা পাতা ৪০০ গ্রাম, মিষ্টি দই ৫০",,4.19
+big,q09,simple,সয়াবিন তেলের দাম কত?,SELECT unit_price FROM products WHERE name_bn LIKE '%সয়াবিন%',SELECT unit_price FROM products WHERE name_bn = 'সৌয়াবিন তেল',SELECT unit_price FROM products WHERE name_bn = 'সৌয়াবিন তেল',0,True,False,True,False,False,,কোনো ফলাফল পাওয়া যায়নি।,,4.19
+big,q10,topk,সবচেয়ে সস্তা ৩টি পণ্যের নাম ও দাম দেখাও।,"SELECT name_bn, unit_price FROM products ORDER BY unit_price ASC LIMIT 3","SELECT p.name_bn AS পণ্য_নাম, p.unit_price AS দাম
+FROM products p
+ORDER BY p.unit_price DESC
+LIMIT 3","SELECT p.name_bn AS পণ্য_নাম, p.unit_price AS দাম
+FROM products p
+ORDER BY p.unit_price DESC
+LIMIT 3",0,True,False,True,False,False,,"সবচেয়ে সস্তা ৩টি পণ্য হল: নাজিরশাইল চাল ৫ কেজি (৪৮০.০০), গুঁড়া দুধ ৫০০ গ্রাম (৪৫০.০০) এবং মিনিকেট চাল ৫ কেজি (৪২০.০০).",,4.19
+big,q11,groupby,কোন ক্যাটাগরিতে পণ্যের সংখ্যা সবচেয়ে বেশি?,SELECT category FROM products GROUP BY category ORDER BY COUNT(*) DESC LIMIT 1,"SELECT category, COUNT(*) AS product_count
+FROM products
+GROUP BY category
+ORDER BY product_count DESC
+LIMIT 1","SELECT category, COUNT(*) AS product_count
+FROM products
+GROUP BY category
+ORDER BY product_count DESC
+LIMIT 1",0,True,True,True,True,False,,তেল-মসলা ক্যাটাগরিতে পণ্যের সংখ্যা সবচেয়ে বেশি।,False,4.19
+big,q12,groupby,প্রতিটি জেলায় কয়টি করে শাখা আছে?,"SELECT district, COUNT(*) FROM branches GROUP BY district","SELECT district, COUNT(branch_id) AS branch_count FROM branches GROUP BY district","SELECT district, COUNT(branch_id) AS branch_count FROM branches GROUP BY district",0,True,True,True,True,True,,একজন জেলায় প্রতি ১ থেকে ৩টি শাখা আছে।,,4.19
+big,q13,groupby,পুরুষ ও নারী গ্রাহকের সংখ্যা আলাদা করে দেখাও।,"SELECT gender, COUNT(*) FROM customers GROUP BY gender","SELECT gender, COUNT(*) AS customer_count FROM customers GROUP BY gender","SELECT gender, COUNT(*) AS customer_count FROM customers GROUP BY gender",0,True,True,True,True,True,,"নারীর গ্রাহক সংখ্যা: ১৮১৭
+পুরুষের গ্রাহক সংখ্যা: ২১৮৩",True,4.19
+big,q14,groupby,কোন জেলার গ্রাহক সংখ্যা সবচেয়ে বেশি?,SELECT district FROM customers GROUP BY district ORDER BY COUNT(*) DESC LIMIT 1,"SELECT district, COUNT(customer_id) AS customer_count
+FROM customers
+GROUP BY district
+ORDER BY customer_count DESC
+LIMIT 1","SELECT district, COUNT(customer_id) AS customer_count
+FROM customers
+GROUP BY district
+ORDER BY customer_count DESC
+LIMIT 1",0,True,True,True,True,False,,রাজশাহী জেলার গ্রাহক সংখ্যা সবচেয়ে বেশি।,False,4.19
+big,q15,date,২০২৬ সালে নতুন কতজন গ্রাহক যোগ দিয়েছেন?,SELECT COUNT(*) FROM customers WHERE joined_on BETWEEN '2026-01-01' AND '2026-12-31',SELECT COUNT(*) AS new_customers FROM customers WHERE joined_on BETWEEN '2026-01-01' AND '2026-12-31',SELECT COUNT(*) AS new_customers FROM customers WHERE joined_on BETWEEN '2026-01-01' AND '2026-12-31',0,True,True,True,True,True,,২০২৬ সালে নতুন ১২১৯ জন গ্রাহক যোগ দিয়েছেন।,True,4.19
+big,q16,date,২০২৫ সালে মোট কয়টি অর্ডার হয়েছে?,SELECT COUNT(*) FROM orders WHERE order_date BETWEEN '2025-01-01' AND '2025-12-31',SELECT COUNT(order_id) AS total_orders FROM orders WHERE order_date BETWEEN '2025-01-01' AND '2025-12-31',SELECT COUNT(order_id) AS total_orders FROM orders WHERE order_date BETWEEN '2025-01-01' AND '2025-12-31',0,True,True,True,True,True,,"২০২৫ সালে মোট ২৭,৫৭৭টি অর্ডার হয়েছে।",True,4.19
+big,q17,simple,বিকাশে পেমেন্ট করা অর্ডার মোট কয়টি?,SELECT COUNT(*) FROM orders WHERE payment_method = 'বিকাশ',SELECT COUNT(*) FROM orders WHERE payment_method = 'বিকাশ',SELECT COUNT(*) FROM orders WHERE payment_method = 'বিকাশ',0,True,True,True,True,True,,"বিকাশে পেমেন্ট করা অর্ডার 20,205টি।",True,4.19
+big,q18,groupby,প্রতিটি পেমেন্ট পদ্ধতিতে কয়টি অর্ডার হয়েছে?,"SELECT payment_method, COUNT(*) FROM orders GROUP BY payment_method","SELECT payment_method, COUNT(order_id) AS total_orders
+FROM orders
+GROUP BY payment_method","SELECT payment_method, COUNT(order_id) AS total_orders
+FROM orders
+GROUP BY payment_method",0,True,True,True,True,True,,"প্রতিটি পেমেন্ট পদ্ধতিতে মোট 80,558 অর্ডার হয়েছে।",,4.19
+big,q19,date,গত ৭ দিনে মোট কয়টি অর্ডার হয়েছে?,SELECT COUNT(*) FROM orders WHERE order_date BETWEEN '2026-11-22' AND '2026-11-28',"SELECT COUNT(order_id) AS total_orders
+FROM orders
+WHERE order_date BETWEEN '2026-11-23' AND '2026-11-29'","SELECT COUNT(order_id) AS total_orders
+FROM orders
+WHERE order_date BETWEEN '2026-11-23' AND '2026-11-29'",0,True,False,True,False,False,,গত ৭ দিনে মোট ৪০১টি অর্ডার হয়েছে।,,4.19
+big,q20,simple,ওয়াক-ইন (নিবন্ধন ছাড়া) গ্রাহকদের অর্ডার কয়টি?,SELECT COUNT(*) FROM orders WHERE customer_id IS NULL,SELECT COUNT(*) FROM orders WHERE customer_id IS NULL,SELECT COUNT(*) FROM orders WHERE customer_id IS NULL,0,True,True,True,True,True,,"ওয়াক-ইন (নিবন্ধন ছাড়া) গ্রাহকদের অর্ডার ৩৮,৭১২ টি।",True,4.19
+big,q21,date,২০২৬ সালে শুক্রবারে মোট কয়টি অর্ডার হয়েছে?,"SELECT COUNT(*) FROM orders WHERE order_date BETWEEN '2026-01-01' AND '2026-12-31' AND strftime('%w', order_date) = '5'",SELECT COUNT(*) FROM orders WHERE order_date = '2026-11-25',SELECT COUNT(*) FROM orders WHERE order_date = '2026-11-25',0,True,False,True,False,False,,২০২৬ সালে শুক্রবারে ৬৫টি অর্ডার হয়েছে।,,4.19
+big,q22,date,গত মাসে প্রতিদিন গড়ে কয়টি অর্ডার হয়েছে?,SELECT COUNT(*) * 1.0 / COUNT(DISTINCT order_date) FROM orders o WHERE o.order_date BETWEEN '2026-10-01' AND '2026-10-31',"SELECT 
+    DATE(order_date) AS order_date,
+    COUNT(order_id) AS total_orders
+FROM 
+    orders
+WHERE 
+    order_date BETWEEN '2026-10-01' AND '2026-10-31'
+GROUP BY 
+    DATE(order_date)
+ORDER BY 
+    order_date","SELECT 
+    DATE(order_date) AS order_date,
+    COUNT(order_id) AS total_orders
+FROM 
+    orders
+WHERE 
+    order_date BETWEEN '2026-10-01' AND '2026-10-31'
+GROUP BY 
+    DATE(order_date)
+ORDER BY 
+    order_date",0,True,False,True,False,False,,গত মাসে প্রতিদিন গড়ে ৫৭টি অর্ডার হয়েছে।,,4.19
+big,q23,join,মিরপুর শাখায় ২০২৬ সালে মোট কয়টি অর্ডার হয়েছে?,SELECT COUNT(*) FROM orders o JOIN branches b ON b.branch_id = o.branch_id WHERE b.name LIKE '%মিরপুর%' AND o.order_date BETWEEN '2026-01-01' AND '2026-12-31',"SELECT COUNT(*) 
+FROM orders 
+WHERE branch_id IN (SELECT branch_id FROM branches WHERE name = 'মিরপুর') 
+AND order_date BETWEEN '2026-01-01' AND '2026-12-31'","SELECT COUNT(*) 
+FROM orders 
+WHERE branch_id IN (SELECT branch_id FROM branches WHERE name = 'মিরপুর') 
+AND order_date BETWEEN '2026-01-01' AND '2026-12-31'",0,True,False,True,False,False,,২০২৬ সালে মিরপুর শাখায় কোনো অর্ডার হয়নি।,,4.19
+big,q24,date,২০২৫ সালের কোন মাসে সবচেয়ে বেশি অর্ডার হয়েছে? (YYYY-MM আকারে),"SELECT strftime('%Y-%m', order_date) m FROM orders WHERE order_date BETWEEN '2025-01-01' AND '2025-12-31' GROUP BY m ORDER BY COUNT(*) DESC LIMIT 1","SELECT strftime('%Y-%m', o.order_date) AS month, COUNT(o.order_id) AS order_count
+FROM orders o
+WHERE o.order_date BETWEEN '2025-01-01' AND '2025-12-31'
+GROUP BY month
+ORDER BY order_count DESC
+LIMIT 1","SELECT strftime('%Y-%m', o.order_date) AS month, COUNT(o.order_id) AS order_count
+FROM orders o
+WHERE o.order_date BETWEEN '2025-01-01' AND '2025-12-31'
+GROUP BY month
+ORDER BY order_count DESC
+LIMIT 1",0,True,True,True,True,False,,২০২৫ সালের মাসে সবচেয়ে বেশি অর্ডার হয়েছে মার্চে (২০২৫-০৩) যার অর্ডার সংখ্যা ২৭৯০।,True,4.19
+big,q25,aggregate,প্রতি অর্ডারে গড়ে কয়টি আইটেম লাইন থাকে?,"SELECT AVG(c) FROM (SELECT order_id, COUNT(*) c FROM order_items GROUP BY order_id)",SELECT AVG(quantity) AS average_items_per_order FROM order_items,SELECT AVG(quantity) AS average_items_per_order FROM order_items,0,True,False,True,False,False,,প্রতি অর্ডারে গড়ে 2.00টি আইটেম লাইন থাকে।,,4.19
+big,q26,join,গত মাসে ঢাকার কোন শাখায় সবচেয়ে কম অর্ডার হয়েছে?,SELECT b.name FROM orders o JOIN branches b ON b.branch_id = o.branch_id WHERE b.district = 'ঢাকা' AND o.order_date BETWEEN '2026-10-01' AND '2026-10-31' GROUP BY b.branch_id ORDER BY COUNT(*) ASC LIMIT 1,"SELECT b.name AS branch_name, COUNT(o.order_id) AS order_count
+FROM orders o
+JOIN branches b ON o.branch_id = b.branch_id
+WHERE o.order_date BETWEEN '2026-10-01' AND '2026-10-31'
+AND b.district = 'ঢাকা'
+GROUP BY b.name
+ORDER BY order_count ASC
+LIMIT 1","SELECT b.name AS branch_name, COUNT(o.order_id) AS order_count
+FROM orders o
+JOIN branches b ON o.branch_id = b.branch_id
+WHERE o.order_date BETWEEN '2026-10-01' AND '2026-10-31'
+AND b.district = 'ঢাকা'
+GROUP BY b.name
+ORDER BY order_count ASC
+LIMIT 1",0,True,True,True,True,False,,ৃষ্টিজন্য ঢাকার একটি শাখায় গত মাসে ২১৪টি অর্ডার হয়েছে।,True,4.19
+big,q27,date,গত মাসে মোট বিক্রি কত টাকা?,SELECT SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.order_date BETWEEN '2026-10-01' AND '2026-10-31',"SELECT SUM(order_items.quantity * order_items.unit_price * (1 - order_items.discount_pct / 100)) AS total_sales
+FROM order_items
+JOIN orders ON order_items.order_id = orders.order_id
+WHERE orders.order_date BETWEEN '2026-10-01' AND '2026-10-31'","SELECT SUM(order_items.quantity * order_items.unit_price * (1 - order_items.discount_pct / 100)) AS total_sales
+FROM order_items
+JOIN orders ON order_items.order_id = orders.order_id
+WHERE orders.order_date BETWEEN '2026-10-01' AND '2026-10-31'",0,True,True,True,True,True,,"গত মাসে মোট বিক্রি ৩০,ৱ১৫,৮৭১.৮৭ টাকা।",False,4.19
+big,q28,banglish,gato mase total koto taka bikri hoyeche?,SELECT SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.order_date BETWEEN '2026-10-01' AND '2026-10-31',"SELECT SUM(order_items.quantity * order_items.unit_price * (1 - order_items.discount_pct / 100)) AS total_sales
+FROM order_items
+JOIN orders ON order_items.order_id = orders.order_id
+WHERE orders.order_date BETWEEN '2026-10-01' AND '2026-10-31'","SELECT SUM(order_items.quantity * order_items.unit_price * (1 - order_items.discount_pct / 100)) AS total_sales
+FROM order_items
+JOIN orders ON order_items.order_id = orders.order_id
+WHERE orders.order_date BETWEEN '2026-10-01' AND '2026-10-31'",0,True,True,True,True,True,,"মোট বিক্রয়ের মبلغ ৩০,১৫,৮৭১.৮৭ টাকা।",False,4.19
+big,q29,join,গত মাসে সবচেয়ে বেশি বিক্রি হয়েছে কোন পণ্য?,SELECT p.name_bn FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id WHERE o.order_date BETWEEN '2026-10-01' AND '2026-10-31' GROUP BY p.product_id ORDER BY SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) DESC LIMIT 1,"SELECT p.name_bn, SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100)) AS total_sales
+FROM order_items oi
+JOIN orders o ON oi.order_id = o.order_id
+JOIN products p ON oi.product_id = p.product_id
+WHERE o.order_date BETWEEN '2026-10-01' AND '2026-10-31'
+GROUP BY p.name_bn
+ORDER BY total_sales DESC
+LIMIT 1","SELECT p.name_bn, SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100)) AS total_sales
+FROM order_items oi
+JOIN orders o ON oi.order_id = o.order_id
+JOIN products p ON oi.product_id = p.product_id
+WHERE o.order_date BETWEEN '2026-10-01' AND '2026-10-31'
+GROUP BY p.name_bn
+ORDER BY total_sales DESC
+LIMIT 1",0,True,True,True,True,False,,"গত মাসে সবচেয়ে বেশি বিক্রি হয়েছে মিনিকেট চাল ৫ কেজি এবং ইস সম্পূর্ণ বিক্রি মূল্যটি ৳290,730.72।",True,4.19
+big,q30,join,গত মাসে সবচেয়ে বেশি পরিমাণে (ইউনিট সংখ্যায়) বিক্রি হয়েছে কোন পণ্য?,SELECT p.name_bn FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id WHERE o.order_date BETWEEN '2026-10-01' AND '2026-10-31' GROUP BY p.product_id ORDER BY SUM(oi.quantity) DESC LIMIT 1,"SELECT p.product_id, p.name_bn, SUM(oi.quantity) AS total_quantity
+FROM order_items oi
+JOIN orders o ON oi.order_id = o.order_id
+JOIN products p ON oi.product_id = p.product_id
+WHERE o.order_date BETWEEN '2026-10-01' AND '2026-10-31'
+GROUP BY p.product_id, p.name_bn
+ORDER BY total_quantity DESC
+LIMIT 1","SELECT p.product_id, p.name_bn, SUM(oi.quantity) AS total_quantity
+FROM order_items oi
+JOIN orders o ON oi.order_id = o.order_id
+JOIN products p ON oi.product_id = p.product_id
+WHERE o.order_date BETWEEN '2026-10-01' AND '2026-10-31'
+GROUP BY p.product_id, p.name_bn
+ORDER BY total_quantity DESC
+LIMIT 1",0,True,True,True,True,False,,গত মাসে সবচেয়ে বেশি পরিমাণে বিক্রি হয়েছে সয়াবিন তেল ১ লিটার যার টোটাল বিক্রি পরিমাণ ৬৪৩ ইউনিট।,False,4.19
+big,q31,join,এ বছর (২০২৬) কোন শাখার বিক্রি সবচেয়ে বেশি?,SELECT b.name FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN branches b ON b.branch_id = o.branch_id WHERE o.order_date BETWEEN '2026-01-01' AND '2026-12-31' GROUP BY b.branch_id ORDER BY SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) DESC LIMIT 1,"SELECT b.name AS branch_name, SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100)) AS total_sales
+FROM order_items oi
+JOIN orders o ON oi.order_id = o.order_id
+JOIN branches b ON o.branch_id = b.branch_id
+WHERE o.order_date BETWEEN '2026-01-01' AND '2026-12-31'
+GROUP BY b.name
+ORDER BY total_sales DESC
+LIMIT 1","SELECT b.name AS branch_name, SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100)) AS total_sales
+FROM order_items oi
+JOIN orders o ON oi.order_id = o.order_id
+JOIN branches b ON o.branch_id = b.branch_id
+WHERE o.order_date BETWEEN '2026-01-01' AND '2026-12-31'
+GROUP BY b.name
+ORDER BY total_sales DESC
+LIMIT 1",0,True,True,True,True,False,,"১২ জূন, ২০২৬ থেকে ১২ ডিসেম্বর, ২০২৬ পর্যন্ত ধানমন্ডি শাখার বিক্রি সবচেয়ে বেশি।",False,4.19
+big,q32,join,চট্টগ্রামের শাখাগুলোর গত মাসের মোট বিক্রি কত?,SELECT SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN branches b ON b.branch_id = o.branch_id WHERE b.district = 'চট্টগ্রাম' AND o.order_date BETWEEN '2026-10-01' AND '2026-10-31',"SELECT SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100)) AS total_sales
+FROM order_items oi
+JOIN orders o ON oi.order_id = o.order_id
+JOIN branches b ON o.branch_id = b.branch_id
+WHERE b.district = 'চট্টগ্রাম'
+AND o.order_date BETWEEN '2026-10-01' AND '2026-10-31'","SELECT SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100)) AS total_sales
+FROM order_items oi
+JOIN orders o ON oi.order_id = o.order_id
+JOIN branches b ON o.branch_id = b.branch_id
+WHERE b.district = 'চট্টগ্রাম'
+AND o.order_date BETWEEN '2026-10-01' AND '2026-10-31'",0,True,True,True,True,True,,চট্টগ্রামের শাখাগুলোর গত মাসের মোট বিক্রি ৩১৭৪২০.৫০ টাকা।,False,4.19
+big,q33,date,"২০২৫ সালের প্রতি মাসের মোট বিক্রি দেখাও (মাস YYYY-MM আকারে, ক্রমানুসারে)।","SELECT strftime('%Y-%m', o.order_date) m, SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.order_date BETWEEN '2025-01-01' AND '2025-12-31' GROUP BY m ORDER BY m","SELECT 
+    strftime('%Y-%m', o.order_date) AS month,
+    SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100)) AS total_sales
+FROM 
+    orders o
+JOIN 
+    order_items oi ON o.order_id = oi.order_id
+WHERE 
+    o.order_date BETWEEN '2025-01-01' AND '2025-12-31'
+GROUP BY 
+    month
+ORDER BY 
+    month","SELECT 
+    strftime('%Y-%m', o.order_date) AS month,
+    SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100)) AS total_sales
+FROM 
+    orders o
+JOIN 
+    order_items oi ON o.order_id = oi.order_id
+WHERE 
+    o.order_date BETWEEN '2025-01-01' AND '2025-12-31'
+GROUP BY 
+    month
+ORDER BY 
+    month",0,True,True,True,True,True,,"২০২৫ সালের প্রতি মাসের মোট বিক্রি হয়েছিল:
+
+১月: ২৩,৯১,৪৭৭.৪৫
+২月: ২৪,৭০,৫৮৪.৪৫
+৩月: ২৫,৬৯,৯৪৮.৮৫
+৪月: ২৬,৫১,২১০.০৪
+৫月:",,4.19
+big,q34,aggregate,গড় অর্ডার মূল্য কত টাকা?,"SELECT AVG(t) FROM (SELECT oi.order_id, SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) t FROM order_items oi GROUP BY oi.order_id)","SELECT AVG(T1.order_total) AS average_order_value
+FROM (
+    SELECT SUM(order_items.quantity * order_items.unit_price * (1 - order_items.discount_pct / 100)) AS order_total
+    FROM orders
+    JOIN order_items ON orders.order_id = order_items.order_id
+) AS T1","SELECT AVG(T1.order_total) AS average_order_value
+FROM (
+    SELECT SUM(order_items.quantity * order_items.unit_price * (1 - order_items.discount_pct / 100)) AS order_total
+    FROM orders
+    JOIN order_items ON orders.order_id = order_items.order_id
+) AS T1",0,True,False,True,False,False,,"গড় অর্ডার মূল্য ৭৮,১৪,৪ৱ১০.৪৩ টাকা।",,4.19
+big,q35,join,'দুগ্ধজাত' ক্যাটাগরির ২০২৬ সালের মোট বিক্রি কত?,SELECT SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id WHERE p.category = 'দুগ্ধজাত' AND o.order_date BETWEEN '2026-01-01' AND '2026-12-31',"SELECT SUM(order_items.quantity * order_items.unit_price * (1 - order_items.discount_pct / 100)) AS total_sales
+FROM order_items
+JOIN orders ON order_items.order_id = orders.order_id
+JOIN products ON order_items.product_id = products.product_id
+WHERE products.category = 'দুগ্ধজাত' AND orders.order_date BETWEEN '2026-01-01' AND '2026-12-31'","SELECT SUM(order_items.quantity * order_items.unit_price * (1 - order_items.discount_pct / 100)) AS total_sales
+FROM order_items
+JOIN orders ON order_items.order_id = orders.order_id
+JOIN products ON order_items.product_id = products.product_id
+WHERE products.category = 'দুগ্ধজাত' AND orders.order_date BETWEEN '2026-01-01' AND '2026-12-31'",0,True,True,True,True,True,,০৩৪৪২০৯.৪৪,False,4.19
+big,q36,date,২০২৫ সালে সেমাই কোন মাসে সবচেয়ে বেশি বিক্রি হয়েছে? (YYYY-MM),"SELECT strftime('%Y-%m', o.order_date) m FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id WHERE p.name_bn LIKE '%সেমাই%' AND o.order_date BETWEEN '2025-01-01' AND '2025-12-31' GROUP BY m ORDER BY SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) DESC LIMIT 1","SELECT 
+    strftime('%Y-%m', o.order_date) AS month,
+    SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100)) AS total_sales
+FROM 
+    orders o
+JOIN 
+    order_items oi ON o.order_id = oi.order_id
+WHERE 
+    o.order_date BETWEEN '2025-01-01' AND '2025-12-31'
+GROUP BY 
+    month
+ORDER BY 
+    total_sales DESC
+LIMIT 1","SELECT 
+    strftime('%Y-%m', o.order_date) AS month,
+    SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100)) AS total_sales
+FROM 
+    orders o
+JOIN 
+    order_items oi ON o.order_id = oi.order_id
+WHERE 
+    o.order_date BETWEEN '2025-01-01' AND '2025-12-31'
+GROUP BY 
+    month
+ORDER BY 
+    total_sales DESC
+LIMIT 1",0,True,False,True,False,False,,২ৰ২৫ সালে সেমাই জূন মাসে সবচেয়ে বেশি বিক্রি হয়েছে।,,4.19
+big,q37,join,সিলেটের শাখা থেকে ২০২৬ সালে কোন পণ্য সবচেয়ে বেশি বিক্রি হয়েছে?,SELECT p.name_bn FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id JOIN branches b ON b.branch_id = o.branch_id WHERE b.district = 'সিলেট' AND o.order_date BETWEEN '2026-01-01' AND '2026-12-31' GROUP BY p.product_id ORDER BY SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) DESC LIMIT 1,"SELECT p.name_bn, SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100)) AS total_sales
+FROM order_items oi
+JOIN orders o ON oi.order_id = o.order_id
+JOIN products p ON oi.product_id = p.product_id
+JOIN branches b ON o.branch_id = b.branch_id
+WHERE b.district = 'সিলেট' AND o.order_date BETWEEN '2025-01-01' AND '2026-12-31'
+GROUP BY p.name_bn
+ORDER BY total_sales DESC
+LIMIT 1","SELECT p.name_bn, SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100)) AS total_sales
+FROM order_items oi
+JOIN orders o ON oi.order_id = o.order_id
+JOIN products p ON oi.product_id = p.product_id
+JOIN branches b ON o.branch_id = b.branch_id
+WHERE b.district = 'সিলেট' AND o.order_date BETWEEN '2025-01-01' AND '2026-12-31'
+GROUP BY p.name_bn
+ORDER BY total_sales DESC
+LIMIT 1",0,True,True,True,True,False,,মিনিকেট চাল ৫ কেজি সিলেটের শাখায় ২০২৬ সালে সবচেয়ে বেশি বিক্রি হয়েছে।,False,4.19
+big,q38,simple,১০% ছাড়ে কয়টি লাইন আইটেম বিক্রি হয়েছে?,SELECT COUNT(*) FROM order_items WHERE discount_pct = 10,SELECT COUNT(*) FROM order_items WHERE discount_pct > 10,SELECT COUNT(*) FROM order_items WHERE discount_pct > 10,0,True,False,True,False,False,,১০% ছাড়ে কোনো লাইন আইটেম বিক্রি হয়েছে না।,,4.19
+big,q39,aggregate,২০২৫ সালে ডিসকাউন্ট বাবদ মোট কত টাকা ছাড় দেওয়া হয়েছে?,SELECT SUM(oi.quantity * oi.unit_price * oi.discount_pct / 100.0) FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.order_date BETWEEN '2025-01-01' AND '2025-12-31',"SELECT SUM(order_items.quantity * order_items.unit_price * (order_items.discount_pct / 100)) AS total_discount_amount
+FROM order_items
+JOIN orders ON order_items.order_id = orders.order_id
+WHERE orders.order_date BETWEEN '2025-01-01' AND '2025-12-31'","SELECT SUM(order_items.quantity * order_items.unit_price * (order_items.discount_pct / 100)) AS total_discount_amount
+FROM order_items
+JOIN orders ON order_items.order_id = orders.order_id
+WHERE orders.order_date BETWEEN '2025-01-01' AND '2025-12-31'",0,True,True,True,True,True,,"২০২৫ সালে ডিসকাউন্ট বাবদ মোট ৮২৬,৩৩৯.৭০ টাকা ছাড় দেওয়া হয়েছে।",True,4.19
+big,q40,join,কোন গ্রাহক সবচেয়ে বেশি টাকার কেনাকাটা করেছেন?,SELECT c.name FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN customers c ON c.customer_id = o.customer_id GROUP BY c.customer_id ORDER BY SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) DESC LIMIT 1,"SELECT c.customer_id, c.name, SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100)) AS total_spent
+FROM customers c
+JOIN orders o ON c.customer_id = o.customer_id
+JOIN order_items oi ON o.order_id = oi.order_id
+GROUP BY c.customer_id, c.name
+ORDER BY total_spent DESC
+LIMIT 1","SELECT c.customer_id, c.name, SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100)) AS total_spent
+FROM customers c
+JOIN orders o ON c.customer_id = o.customer_id
+JOIN order_items oi ON o.order_id = oi.order_id
+GROUP BY c.customer_id, c.name
+ORDER BY total_spent DESC
+LIMIT 1",0,True,True,True,True,False,,সুমাইয়া রহমান যার মাধ্যমে সবচেয়ে বেশি টাকার কেনাকাটা করেছেন।,False,4.19
+big,q41,compare,২০২৪-এর তুলনায় ২০২৫ সালে মোট বিক্রি কত শতাংশ বেড়েছে?,SELECT (SUM(CASE WHEN o.order_date LIKE '2025%' THEN oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0) END) - SUM(CASE WHEN o.order_date LIKE '2024%' THEN oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0) END)) * 100.0 / SUM(CASE WHEN o.order_date LIKE '2024%' THEN oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0) END) FROM order_items oi JOIN orders o ON o.order_id = oi.order_id,"SELECT 
+    ((SUM(CASE WHEN strftime('%Y', o.order_date) = '2025' THEN oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100) ELSE 0 END) -
+     SUM(CASE WHEN strftime('%Y', o.order_date) = '2024' THEN oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100) ELSE 0 END)) /
+     SUM(CASE WHEN strftime('%Y', o.order_date) = '2024' THEN oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100) ELSE 0 END)) * 100 AS sales_increase_percentage
+FROM 
+    orders o
+JOIN 
+    order_items oi ON o.order_id = oi.order_id","SELECT 
+    ((SUM(CASE WHEN strftime('%Y', o.order_date) = '2025' THEN oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100) ELSE 0 END) -
+     SUM(CASE WHEN strftime('%Y', o.order_date) = '2024' THEN oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100) ELSE 0 END)) /
+     SUM(CASE WHEN strftime('%Y', o.order_date) = '2024' THEN oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100) ELSE 0 END)) * 100 AS sales_increase_percentage
+FROM 
+    orders o
+JOIN 
+    order_items oi ON o.order_id = oi.order_id",0,True,True,True,True,True,,"২০২৫ সালের মোট বিক্রি, ২০২৪ সালের মোট বিক্রির উপর ৮.১২% বেড়েছে।",True,4.19
+big,q42,groupby,২০২৬ সালে প্রতিটি ক্যাটাগরির মোট বিক্রি বেশি থেকে কম ক্রমে দেখাও।,"SELECT p.category, SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) s FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id WHERE o.order_date BETWEEN '2026-01-01' AND '2026-12-31' GROUP BY p.category ORDER BY s DESC","SELECT p.category, SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100)) AS total_sales
+FROM order_items oi
+JOIN orders o ON oi.order_id = o.order_id
+JOIN products p ON oi.product_id = p.product_id
+WHERE o.order_date BETWEEN '2026-01-01' AND '2026-12-31'
+GROUP BY p.category
+ORDER BY total_sales DESC","SELECT p.category, SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100)) AS total_sales
+FROM order_items oi
+JOIN orders o ON oi.order_id = o.order_id
+JOIN products p ON oi.product_id = p.product_id
+WHERE o.order_date BETWEEN '2026-01-01' AND '2026-12-31'
+GROUP BY p.category
+ORDER BY total_sales DESC",0,True,True,True,True,True,,"২০২৬ সালে প্রতিটি ক্যাটাগরির মোট বিক্রি বেশি থেকে কম ক্রমে হবে: চাল-ডাল (৯,৩০৭,৯১৫.৬৮), তেল-মসলা (৪,৭২৮,৭৩৯.০৬), দুগ্ধজাত (৪,৪২০,৯ৱ৯.�",,4.19
+big,q43,topk,সব সময় মিলিয়ে আয়ের দিক থেকে সেরা ৫টি পণ্য কোনগুলো?,SELECT p.name_bn FROM order_items oi JOIN products p ON p.product_id = oi.product_id GROUP BY p.product_id ORDER BY SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) DESC LIMIT 5,"SELECT p.product_id, p.name_bn, SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100)) AS total_sales
+FROM order_items oi
+JOIN orders o ON oi.order_id = o.order_id
+JOIN products p ON oi.product_id = p.product_id
+GROUP BY p.product_id
+ORDER BY total_sales DESC
+LIMIT 5","SELECT p.product_id, p.name_bn, SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100)) AS total_sales
+FROM order_items oi
+JOIN orders o ON oi.order_id = o.order_id
+JOIN products p ON oi.product_id = p.product_id
+GROUP BY p.product_id
+ORDER BY total_sales DESC
+LIMIT 5",0,True,True,True,True,False,,"সব সময় মিলিয়ে আয়ের দিক থেকে সেরা ৫টি পণ্য হল: মিনিকেট চাল ৫ কেজি, নাজিরশাইল চাল ৫ কেজি, গুঁড়া দুধ ৫০০ গ্রাম, সয়াবিন তেল ১ লিটার এবং চা পাতা",,4.19
+big,q44,aggregate,২০২৬ সালে কার্ডে পেমেন্ট করা অর্ডারের গড় মূল্য কত?,"SELECT AVG(t) FROM (SELECT oi.order_id, SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) t FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.payment_method = 'কার্ড' AND o.order_date BETWEEN '2026-01-01' AND '2026-12-31' GROUP BY oi.order_id)","SELECT AVG(T1.total_amount) AS average_card_payment
+FROM (
+    SELECT SUM(T3.quantity * T3.unit_price * (1 - T3.discount_pct / 100)) AS total_amount
+    FROM orders AS T1
+    JOIN order_items AS T3 ON T1.order_id = T3.order_id
+    WHERE T1.payment_method = 'কার্ড' AND T1.order_date BETWEEN '2026-01-01' AND '2026-12-31'
+) AS subquery","SELECT AVG(total_amount) AS average_card_payment
+FROM (
+    SELECT SUM(T3.quantity * T3.unit_price * (1 - T3.discount_pct / 100)) AS total_amount
+    FROM orders AS T1
+    JOIN order_items AS T3 ON T1.order_id = T3.order_id
+    WHERE T1.payment_method = 'কার্ড' AND T1.order_date BETWEEN '2026-01-01' AND '2026-12-31'
+) AS subquery",1,False,False,True,False,False,,"২০২৬ সালে কার্ডে পেমেন্ট করা অর্ডারের গড় মূল্য ৪,৮৯,৮০৫৪.৯০ টাকা।",,4.19
+big,q45,join,গোল্ড গ্রাহকরা ২০২৫ সালে মোট কত টাকার কেনাকাটা করেছেন?,SELECT SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN customers c ON c.customer_id = o.customer_id WHERE c.tier = 'গোল্ড' AND o.order_date BETWEEN '2025-01-01' AND '2025-12-31',"SELECT SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100)) AS total_sales
+FROM order_items oi
+JOIN orders o ON oi.order_id = o.order_id
+JOIN customers c ON o.customer_id = c.customer_id
+WHERE c.tier = 'গোল্ড' AND o.order_date BETWEEN '2025-01-01' AND '2025-12-31'","SELECT SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100)) AS total_sales
+FROM order_items oi
+JOIN orders o ON oi.order_id = o.order_id
+JOIN customers c ON o.customer_id = c.customer_id
+WHERE c.tier = 'গোল্ড' AND o.order_date BETWEEN '2025-01-01' AND '2025-12-31'",0,True,True,True,True,True,,১৫৯৮৩৭.৮৩ টাকা,False,4.19
+big,q46,join,রাজশাহীর গ্রাহকরা কোন পেমেন্ট পদ্ধতি সবচেয়ে বেশি ব্যবহার করেন?,SELECT o.payment_method FROM orders o JOIN customers c ON c.customer_id = o.customer_id WHERE c.district = 'রাজশাহী' GROUP BY o.payment_method ORDER BY COUNT(*) DESC LIMIT 1,"SELECT payment_method, COUNT(*) AS count
+FROM orders
+JOIN customers ON orders.customer_id = customers.customer_id
+WHERE customers.district = 'রাজশাহী'
+GROUP BY payment_method
+ORDER BY count DESC
+LIMIT 1","SELECT payment_method, COUNT(*) AS count
+FROM orders
+JOIN customers ON orders.customer_id = customers.customer_id
+WHERE customers.district = 'রাজশাহী'
+GROUP BY payment_method
+ORDER BY count DESC
+LIMIT 1",0,True,True,True,True,False,,রাজশাহীর গ্রাহকরা ক্যাশ পদ্ধতিতে সবচেয়ে বেশি ব্যবহার করেন।,False,4.19
+big,q47,join,চা পাতা মোট কত প্যাকেট বিক্রি হয়েছে?,SELECT SUM(oi.quantity) FROM order_items oi JOIN products p ON p.product_id = oi.product_id WHERE p.name_bn LIKE '%চা পাতা%',"SELECT SUM(order_items.quantity) AS total_packets_sold
+FROM order_items
+JOIN orders ON order_items.order_id = orders.order_id
+JOIN products ON order_items.product_id = products.product_id
+WHERE products.name_bn = 'চা পাতা'","SELECT SUM(order_items.quantity) AS total_packets_sold
+FROM order_items
+JOIN orders ON order_items.order_id = orders.order_id
+JOIN products ON order_items.product_id = products.product_id
+WHERE products.name_bn = 'চা পাতা'",0,True,False,True,False,False,,১০.৫,,4.19
+big,q48,date,এ মাসে (নভেম্বর ২০২৬) এখন পর্যন্ত মোট বিক্রি কত?,SELECT SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.order_date BETWEEN '2026-11-01' AND '2026-11-30',"SELECT SUM(order_items.quantity * order_items.unit_price * (1 - order_items.discount_pct / 100)) AS total_sales
+FROM order_items
+JOIN orders ON order_items.order_id = orders.order_id
+WHERE orders.order_date BETWEEN '2026-11-01' AND '2026-11-29'","SELECT SUM(order_items.quantity * order_items.unit_price * (1 - order_items.discount_pct / 100)) AS total_sales
+FROM order_items
+JOIN orders ON order_items.order_id = orders.order_id
+WHERE orders.order_date BETWEEN '2026-11-01' AND '2026-11-29'",0,True,True,True,True,True,,"এ মাসে (নভেম্বর ২০২৬) এখন পর্যন্ত মোট বিক্রি ১,৮২৯,৮০৭.৯০ টাকা।",True,4.19
+big,q49,having,"২০২৫ সালে যেসব শাখার বিক্রি ৩৫ লক্ষ টাকার বেশি, সেগুলোর নাম দাও।",SELECT b.name FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN branches b ON b.branch_id = o.branch_id WHERE o.order_date BETWEEN '2025-01-01' AND '2025-12-31' GROUP BY b.branch_id HAVING SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct / 100.0)) > 3500000,"SELECT b.name 
+FROM branches b
+JOIN orders o ON b.branch_id = o.branch_id
+JOIN (
+    SELECT order_id, SUM(quantity * unit_price * (1 - discount_pct / 100)) AS total_sales
+    FROM order_items
+    GROUP BY order_id
+) oi ON o.order_id = oi.order_id
+WHERE o.order_date BETWEEN '2025-01-01' AND '2025-12-31'
+GROUP BY b.branch_id
+HAVING SUM(oi.total_sales) > 350000","SELECT b.name 
+FROM branches b
+JOIN orders o ON b.branch_id = o.branch_id
+JOIN (
+    SELECT order_id, SUM(quantity * unit_price * (1 - discount_pct / 100)) AS total_sales
+    FROM order_items
+    GROUP BY order_id
+) oi ON o.order_id = oi.order_id
+WHERE o.order_date BETWEEN '2025-01-01' AND '2025-12-31'
+GROUP BY b.branch_id
+HAVING SUM(oi.total_sales) > 350000",0,True,False,True,False,False,,"২০২৫ সালে যেসব শাখার বিক্রি ৩৫ লক্ষ টাকার বেশি, সেগুলোর নাম হল:
+
+ধানমন্ডি শাখা, মিরপুর শাখা, উত্তরা শাখা, জিইসি শাখা, আগ্রাবাদ শাখা, জিন্দাবাজার শাখা, সা�",,4.19
