@@ -2,7 +2,7 @@
   "metrics": {
     "repo": "TasnimPuc/bangla-text-to-sql-agent",
     "url": "https://github.com/TasnimPuc/bangla-text-to-sql-agent",
-    "generated": "2026-12-21T04:12Z",
+    "generated": "2026-12-28T04:18Z",
     "window_days": 90,
     "description": "Ask questions in Bangla, get answers from a database: LangGraph agent that writes, checks, runs and repairs SQLite queries; LoRA-tuned Qwen2.5-Coder vs zero-shot 7B.",
     "topics": [
@@ -26,10 +26,10 @@
     "stars": 0,
     "forks": 0,
     "created": "2026-11-29T15:36:27Z",
-    "pushed": "2026-12-14T05:06:44Z",
-    "days_since_push": 6.96,
-    "commits_window": 5,
-    "commits_year": 5,
+    "pushed": "2026-12-21T04:12:45Z",
+    "days_since_push": 7.0,
+    "commits_window": 6,
+    "commits_year": 6,
     "commits_capped": false,
     "authors_window": 1,
     "authors_year": 1,
@@ -60,7 +60,7 @@
     "median_issue_close_days": null,
     "median_pr_merge_days": null,
     "workflows": 2,
-    "ci_runs": 5,
+    "ci_runs": 6,
     "ci_success_rate": 1.0,
     "releases": 0,
     "last_release": null,
@@ -69,11 +69,11 @@
     "api_calls": 21
   },
   "health": {
-    "score": 53,
+    "score": 54,
     "grade": "D",
     "parts": {
       "activity": {
-        "score": 19.0,
+        "score": 19.6,
         "max": 25
       },
       "community": {
